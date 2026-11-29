@@ -41,6 +41,8 @@
 - Projects have an optional `projectUrl` field; the admin label is “Project URL” and it is synced to the matching case study.
 - Every Work project has a detail page at `/case-studies/<slug>`; no hardcoded HTML page is needed for new projects.
 - Case-study pages show a “View live project” button only when `caseStudies[slug].projectUrl` is set.
+- Projects can have an optional `gallery` array of up to 12 `{ src, alt, caption }` images; admin uploads go through `/api/upload`.
+- Case-study pages show `.case-gallery-wrap` only when the synced gallery has valid images; clicking an image opens `.gallery-dialog` with previous/next controls.
 - Blob store access mode cannot be changed after store creation. Code supports both public and private stores by trying both access modes unless `BLOB_ACCESS` is set.
 - A Blob store must still be connected once to the Vercel project. No manual API URL configuration is needed.
 - Admin is linked from every public page footer under **Company**.
@@ -78,7 +80,7 @@
 - `vercel.json` — clean URLs, trailing-slash normalization, redirects, rewrites, and `/sitemap.xml`.
 - `robots.txt` — crawler rules for public pages, admin, API, and sitemap discovery.
 - `api/_lib/db.js` — Postgres pool, schema bootstrap, KV/admin/upload/submission queries.
-- `api/_lib/store.js` — DB/Blob/local storage routing, password hashing, stored session key, signed cookies, HTTP helpers, page normalization.
+- `api/_lib/store.js` — DB/Blob/local storage routing, password hashing, stored session key, signed cookies, HTTP helpers, page and gallery sync.
 - `api/_lib/mail.js` — Gmail SMTP transport, environment config, recipient, and header sanitization.
 - `api/contact.js` — `POST /api/contact`; validates and emails project enquiries.
 - `api/newsletter.js` — `POST /api/newsletter`; validates and emails signup notifications.
@@ -96,16 +98,16 @@
 - `data/admin.json` — generated local password hash/salt; gitignored and blocked from static serving.
 - `assets/uploads/` — local upload fallback; hosted uploads go to Blob.
 - `admin.html` — admin panel UI.
-- `assets/css/admin.css` — admin panel and Projects CMS styles.
-- `assets/js/admin.js` — Projects-only admin logic; add/edit/remove projects, slugs, details, uploads, save, backup, password.
+- `assets/css/admin.css` — admin panel, Projects CMS, and gallery editor styles.
+- `assets/js/admin.js` — Projects-only admin logic; add/edit/remove projects, slugs, details, uploads, gallery, save, backup, password.
 - `assets/js/cms-loader.js` — fetches `/api/bootstrap`, supports `window.__CMS_PAGE__`, dynamically loads `cms.js`, calls `init(data)`, and applies SEO/breadcrumb/JSON-LD metadata.
-- `assets/js/cms.js` — public CMS renderer; generic case-study binding; exposes `window.KinetixCMS.init`.
+- `assets/js/cms.js` — public CMS renderer; generic case-study binding and gallery lightbox; exposes `window.KinetixCMS.init`.
 - `assets/js/main.js` — theme toggle, nav/menu/reveal/counters/filters/forms/progress/year; updates on `cms:ready`.
 - `index.html`, `services.html`, `work.html`, `about.html`, `insights.html`, `collaborations.html`, `contact.html` — root public pages.
-- `case-studies/project.html` — generic CMS-driven detail page for every project slug.
+- `case-studies/project.html` — generic CMS-driven detail page for every project slug, with gallery and lightbox markup.
 - `case-studies/*.html` — 4 original case-study pages kept as static fallbacks.
 - `insights/*.html` — 5 article pages.
-- `assets/css/style.css` — full design system, layout, responsive rules, blurred hero photos, animations, and page fade.
+- `assets/css/style.css` — full design system, layout, responsive rules, blurred hero photos, gallery/lightbox styles, animations, and page fade.
 - `favicon.ico`, `favicon.svg`, `favicon-16x16.png`, `favicon-32x32.png`, `favicon-48x48.png`, `favicon-96x96.png` — matched browser/title icons linked by every page.
 - `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png`, `site.webmanifest` — matched touch/app icons.
 - `og-image.png` — light 1024px square social preview icon used by Open Graph and Twitter/X meta tags.
@@ -420,6 +422,7 @@ Always: update `kinetix.md` → make requested change → validate → report wh
 - Prefer adding through `/admin`; it sets `slug`, internal `link`, optional `projectUrl`, and matching `caseStudies` entry.
 - Manual entries need `category`, `categories`, `tags`, `year`, `slug`, `details`, image or `viz`.
 - `link` becomes `/case-studies/<slug>` and renders through `case-studies/project.html`; `projectUrl` is the optional live-project link shown there.
+- Optional `gallery` entries are `{ src, alt, caption }`, sync to the matching case study, and render with a lightbox.
 - No new HTML file or `data/bindings.json` entry is needed for new projects.
 - Homepage Selected work rows and `/work` cards both read `work.projects` automatically.
 
@@ -480,7 +483,9 @@ Smoke-test locally:
 - With DB and SMTP configured, contact/newsletter forms show success, save to `cms_submissions`, and deliver to the configured Gmail inbox.
 - Upload/save/password require auth; login uses current password; save reflects on public site.
 - Admin Projects editor shows a “Project URL” input; saving copies it to the matching `caseStudies` entry.
+- Admin Projects editor shows “Gallery images” with multi-file upload, alt/caption fields, reorder, and remove controls.
 - `/case-studies/<slug>` hides `.case-project-link` when `projectUrl` is empty and shows it with a safe `href` when set.
+- `/case-studies/<slug>` hides `.case-gallery-wrap` when the gallery is empty and shows a working lightbox when images exist.
 - `/data/admin.json`, `/api/_lib/store.js`, `/server.js`, `/package.json`, `/vercel.json` return 403.
 - Restore content after any test mutation.
 
@@ -492,6 +497,11 @@ Hosted smoke-test:
 - Set `DATABASE_URL`, `BLOB_*`, and `GMAIL_APP_PASSWORD` in Vercel, redeploy, submit a test contact message, and confirm it arrives in the Gmail inbox and is stored in `cms_submissions`.
 - Submit a test newsletter signup and confirm the notification arrives in the Gmail inbox and is stored in `cms_submissions`.
 - Admin password is seeded from `ADMIN_PASSWORD`; rotate that Vercel secret if needed.
+
+Local gallery validation completed (2026-11-29):
+- `node --check` passed for `assets/js/admin.js`, `assets/js/cms.js`, and `api/_lib/store.js`.
+- Headless browser check passed with temporary content: admin gallery field rendered; CMS save synced two test images to `caseStudies[slug=mediflow].gallery`; the case study rendered 2 items; the dialog opened with the caption and next showed the second image.
+- `data/content.json` was restored after the test mutation.
 
 Live validation completed:
 - `/api/status` reports `database: "postgres"` and `blob: "connected"`.

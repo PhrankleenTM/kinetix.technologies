@@ -517,6 +517,8 @@ Live validation completed:
 - Admin DB password was later resynced to the Vercel `ADMIN_PASSWORD` value via a one-time endpoint that verified the hash server-side without exposing the plaintext; sessions were rotated again and the old local value was rejected.
 - Homepage Selected work now renders live from `work.projects`; verified deployed rows match current CMS projects (`EscroHomes`, `Rotic Aluminium Extrusion Company`) with clean case-study links.
 - Deployed admin JS/CSS verified to auto-scroll opened projects to the editor with a `24px` scroll margin.
+- After `724652c`, deployed `/assets/js/admin.js`, `/assets/js/cms.js`, and `/assets/css/style.css` were verified to contain the gallery code.
+- `/case-studies/escrohomes` serves the generic template with `.case-gallery-wrap`; live bootstrap has no gallery entries yet, so the gallery stays hidden until images are saved through admin.
 
 ## 12. Open questions / optional follow-ups
 

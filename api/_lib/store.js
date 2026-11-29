@@ -128,6 +128,18 @@ async function writeBlob(pathname, body, options = {}) {
   throw lastError || new Error("Blob write failed");
 }
 
+function normalizeGallery(value) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((entry) => entry && typeof entry === "object")
+    .map((entry) => ({
+      src: String(entry.src || "").trim(),
+      alt: String(entry.alt || "").trim(),
+      caption: String(entry.caption || "").trim(),
+    }))
+    .filter((entry) => /^(https?:\/\/|\/(?!\/))/i.test(entry.src));
+}
+
 function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
   const hash = crypto.scryptSync(password, salt, 64).toString("hex");
   return { salt, hash };
@@ -193,6 +205,7 @@ function syncCaseStudies(content) {
     const projectUrl = String(project.projectUrl || "").trim();
     item.projectUrl =
       projectUrl && !/^(https?:\/\/|\/)/i.test(projectUrl) ? "https://" + projectUrl : projectUrl;
+    item.gallery = normalizeGallery(project.gallery);
     const blocks = Array.isArray(item.blocks) && item.blocks.length ? item.blocks.slice() : [];
     const lead =
       String(project.details || "").trim() ||

@@ -409,6 +409,55 @@
   border-bottom: 1px solid rgba(161, 161, 170, 0.12);
 }
 
+.project-gallery-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.project-gallery-empty {
+  grid-column: 1 / -1;
+  border: 1px dashed rgba(161, 161, 170, 0.28);
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  color: #a1a1aa;
+  font-size: 0.82rem;
+}
+.gallery-edit-item {
+  background: #18181b;
+  border: 1px solid rgba(161, 161, 170, 0.16);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.gallery-edit-item img {
+  width: 100%;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  display: block;
+}
+.gallery-edit-controls {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+}
+.gallery-edit-controls input {
+  width: 100%;
+  min-width: 0;
+}
+.gallery-edit-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.gallery-edit-actions .btn {
+  padding: 6px 9px;
+  font-size: 0.78rem;
+}
+.gallery-edit-actions .btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 .project-tile-body {
   padding: 14px;
 }

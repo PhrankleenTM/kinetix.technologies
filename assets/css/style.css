@@ -1641,6 +1641,103 @@ html[data-theme="light"] .hero.has-cms-cover {
 .case-project-link[hidden] {
   display: none;
 }
+.case-gallery-wrap[hidden] {
+  display: none;
+}
+.case-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.gallery-item {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: zoom-in;
+}
+.gallery-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease);
+}
+.gallery-item:hover img {
+  transform: scale(1.04);
+}
+.gallery-item span {
+  display: block;
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.gallery-dialog {
+  width: min(1000px, 92vw);
+  max-width: none;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 16px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+}
+.gallery-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+}
+.gallery-dialog-img {
+  display: block;
+  width: 100%;
+  max-height: 76vh;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #000;
+}
+.gallery-dialog-caption {
+  margin: 12px 44px 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.9rem;
+}
+.gallery-dialog-close,
+.gallery-dialog-nav {
+  position: absolute;
+  z-index: 1;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.gallery-dialog-close {
+  top: 10px;
+  right: 10px;
+  font-size: 1.2rem;
+}
+.gallery-dialog-nav {
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.4rem;
+}
+.gallery-dialog-prev {
+  left: 10px;
+}
+.gallery-dialog-next {
+  right: 10px;
+}
+@media (max-width: 760px) {
+  .case-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .res b {
   display: block;
   font-size: clamp(2.6rem, 5vw, 4.2rem);

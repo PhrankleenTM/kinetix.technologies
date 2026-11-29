@@ -18,6 +18,7 @@
     link: "",
     projectUrl: "",
     image: "",
+    gallery: [],
     viz: "browser",
   };
 
@@ -63,6 +64,27 @@
     return el;
   }
 
+  function readImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function normalizeGallery(value) {
+    if (!Array.isArray(value)) return [];
+    return value
+      .filter((entry) => entry && typeof entry === "object")
+      .map((entry) => ({
+        src: String(entry.src || "").trim(),
+        alt: String(entry.alt || "").trim(),
+        caption: String(entry.caption || "").trim(),
+      }))
+      .filter((entry) => /^(https?:\/\/|\/(?!\/))/i.test(entry.src));
+  }
+
   function slugify(value) {
     return String(value || "")
       .toLowerCase()
@@ -87,6 +109,7 @@
             .split(/\r?\n/)
             .map((s) => s.trim())
             .filter(Boolean);
+      project.gallery = normalizeGallery(project.gallery);
       if (!project.slug) {
         const match = String(project.link || "").match(/\/case-studies\/([^/?#]+)/);
         project.slug = match ? slugify(decodeURIComponent(match[1])) : slugify(project.title);
@@ -124,6 +147,7 @@
           service: project.category || "Project",
           year: project.year || "",
           projectUrl: project.projectUrl || "",
+          gallery: normalizeGallery(project.gallery),
           blocks: [],
           next: next ? next.slug : project.slug,
           ctaButton: "Discuss a similar project",
@@ -138,6 +162,7 @@
           service: project.category || "Project",
           year: project.year || "",
           projectUrl: project.projectUrl || "",
+          gallery: normalizeGallery(project.gallery),
           next: next ? next.slug : project.slug,
         });
       }
@@ -296,9 +321,9 @@
     file.addEventListener("change", async () => {
       const f = file.files && file.files[0];
       if (!f) return;
-      status("Uploading image�");
+      status("Uploading image…");
       try {
-        const dataUrl = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(f); });
+        const dataUrl = await readImage(f);
         const res = await api("/api/upload", { method: "POST", body: JSON.stringify({ name: f.name, dataUrl }) });
         project.image = res.path; url.value = res.path; setImage(); updatePreview();
         status("Image uploaded. Click Save changes to publish.", "ok");
@@ -306,6 +331,91 @@
     });
     imageField.append(imagePreview, url, file);
     form.appendChild(imageField);
+
+    const galleryField = make("div", "field project-gallery-field");
+    galleryField.appendChild(make("label", "", "Gallery images"));
+    const galleryList = make("div", "project-gallery-list");
+    const galleryInput = document.createElement("input");
+    galleryInput.type = "file";
+    galleryInput.multiple = true;
+    galleryInput.accept = "image/png,image/jpeg,image/gif,image/webp";
+    const renderGallery = () => {
+      galleryList.innerHTML = "";
+      if (!project.gallery.length) {
+        galleryList.appendChild(make("div", "project-gallery-empty", "No gallery images yet."));
+        return;
+      }
+      project.gallery.forEach((entry, index) => {
+        const item = make("div", "gallery-edit-item");
+        const img = make("img");
+        img.src = entry.src;
+        img.alt = "";
+        const controls = make("div", "gallery-edit-controls");
+        const alt = document.createElement("input");
+        alt.type = "text";
+        alt.placeholder = "Alt text";
+        alt.value = entry.alt || "";
+        alt.addEventListener("input", () => { entry.alt = alt.value; });
+        const caption = document.createElement("input");
+        caption.type = "text";
+        caption.placeholder = "Caption (optional)";
+        caption.value = entry.caption || "";
+        caption.addEventListener("input", () => { entry.caption = caption.value; });
+        const actions = make("div", "gallery-edit-actions");
+        const up = make("button", "btn btn-ghost", "↑");
+        up.type = "button";
+        up.disabled = index === 0;
+        up.title = "Move up";
+        up.addEventListener("click", () => {
+          [project.gallery[index - 1], project.gallery[index]] = [project.gallery[index], project.gallery[index - 1]];
+          renderGallery();
+        });
+        const down = make("button", "btn btn-ghost", "↓");
+        down.type = "button";
+        down.disabled = index === project.gallery.length - 1;
+        down.title = "Move down";
+        down.addEventListener("click", () => {
+          [project.gallery[index + 1], project.gallery[index]] = [project.gallery[index], project.gallery[index + 1]];
+          renderGallery();
+        });
+        const remove = make("button", "btn btn-ghost", "Remove");
+        remove.type = "button";
+        remove.addEventListener("click", () => { project.gallery.splice(index, 1); renderGallery(); });
+        actions.append(up, down, remove);
+        controls.append(alt, caption, actions);
+        item.append(img, controls);
+        galleryList.appendChild(item);
+      });
+    };
+    galleryInput.addEventListener("change", async () => {
+      const files = Array.from(galleryInput.files || []);
+      if (!files.length) return;
+      const remaining = 12 - project.gallery.length;
+      if (remaining <= 0) {
+        status("Gallery is full (12 images).", "err");
+        galleryInput.value = "";
+        return;
+      }
+      const chosen = files.slice(0, remaining);
+      const skipped = files.length - chosen.length;
+      status(`Uploading ${chosen.length} image${chosen.length === 1 ? "" : "s"}…`);
+      try {
+        for (const f of chosen) {
+          const dataUrl = await readImage(f);
+          const res = await api("/api/upload", { method: "POST", body: JSON.stringify({ name: f.name, dataUrl }) });
+          project.gallery.push({ src: res.path, alt: f.name.replace(/\.[^.]+$/, ""), caption: "" });
+        }
+        galleryInput.value = "";
+        renderGallery();
+        status(
+          `${chosen.length} image${chosen.length === 1 ? "" : "s"} added.${skipped ? ` ${skipped} skipped because the gallery is limited to 12.` : ""} Click Save changes to publish.`,
+          "ok",
+        );
+      } catch (err) { status(err.message, "err"); }
+    });
+    galleryField.append(galleryList, galleryInput, make("p", "field-hint", "Up to 12 images. PNG, JPEG, GIF or WebP, 5 MB or smaller each."));
+    form.appendChild(galleryField);
+    renderGallery();
 
     const text = (label, key, area, hint) => {
       const input = document.createElement(area ? "textarea" : "input");

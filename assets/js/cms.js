@@ -506,7 +506,7 @@
         text: "cta.text",
         button: `${root}.ctaButton`,
       },
-      special: ["caseHero", "caseProjectLink", "caseNext", "cta"],
+      special: ["caseHero", "caseProjectLink", "caseGallery", "caseNext", "cta"],
     };
   }
 
@@ -575,6 +575,62 @@
         }
         const label = (C.ui || {}).visitProject || "View live project";
         link.innerHTML = esc(label) + " " + arrow;
+      }
+      if (name === "caseGallery") {
+        const item = findBySlug("caseStudies", caseSlug);
+        const wrap = q(".case-gallery-wrap");
+        const grid = q(".case-gallery");
+        const dialog = q(".gallery-dialog");
+        if (!wrap || !grid || !dialog) return;
+        const entries = (
+          (item && Array.isArray(item.gallery) ? item.gallery : []) || []
+        ).filter((entry) => entry && /^(https?:\/\/|\/(?!\/))/i.test(String(entry.src || "").trim()));
+        if (!entries.length) {
+          wrap.hidden = true;
+          grid.innerHTML = "";
+          return;
+        }
+        wrap.hidden = false;
+        grid.innerHTML = entries
+          .map((entry, index) => {
+            const src = String(entry.src).trim();
+            const caption = String(entry.caption || "");
+            const alt = String(entry.alt || caption || (item && item.title) || "Project image");
+            return `<button type="button" class="gallery-item" data-index="${index}" aria-label="Open image ${index + 1}"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">${caption ? `<span>${esc(caption)}</span>` : ""}</button>`;
+          })
+          .join("");
+        const dialogImg = q(".gallery-dialog-img", dialog);
+        const dialogCaption = q(".gallery-dialog-caption", dialog);
+        const close = q(".gallery-dialog-close", dialog);
+        const prev = q(".gallery-dialog-prev", dialog);
+        const next = q(".gallery-dialog-next", dialog);
+        const closeDialog = () => {
+          if (typeof dialog.close === "function") dialog.close();
+          else dialog.removeAttribute("open");
+        };
+        let current = 0;
+        const show = (index) => {
+          current = (index + entries.length) % entries.length;
+          const entry = entries[current];
+          if (dialogImg) {
+            dialogImg.src = String(entry.src).trim();
+            dialogImg.alt = String(entry.alt || entry.caption || "Project image");
+          }
+          if (dialogCaption) dialogCaption.textContent = String(entry.caption || "");
+        };
+        grid.querySelectorAll(".gallery-item").forEach((button) => {
+          button.addEventListener("click", () => {
+            show(Number(button.dataset.index || 0));
+            if (typeof dialog.showModal === "function") dialog.showModal();
+            else dialog.setAttribute("open", "");
+          });
+        });
+        if (close) close.addEventListener("click", closeDialog);
+        if (prev) prev.addEventListener("click", () => show(current - 1));
+        if (next) next.addEventListener("click", () => show(current + 1));
+        dialog.addEventListener("click", (event) => {
+          if (event.target === dialog) closeDialog();
+        });
       }
       if (name === "caseNext") {
         const item = findBySlug("caseStudies", caseSlug);

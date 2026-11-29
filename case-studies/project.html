@@ -73,6 +73,12 @@
       <section class="section" style="padding-top:20px">
         <div class="container">
           <div class="prose"></div>
+          <div class="case-gallery-wrap" hidden>
+            <div class="sec-head">
+              <div><span class="eyebrow">Gallery</span><h2 class="h2" style="margin:18px 0 28px">Project gallery</h2></div>
+            </div>
+            <div class="case-gallery"></div>
+          </div>
           <div class="next" style="margin-top:20px">
             <div>
               <span class="eyebrow">Next project</span><br /><br />
@@ -95,6 +101,13 @@
           </div>
         </div>
       </section>
+      <dialog class="gallery-dialog" aria-label="Project gallery">
+        <button type="button" class="gallery-dialog-close" aria-label="Close gallery">×</button>
+        <button type="button" class="gallery-dialog-nav gallery-dialog-prev" aria-label="Previous image">‹</button>
+        <img class="gallery-dialog-img" alt="" />
+        <button type="button" class="gallery-dialog-nav gallery-dialog-next" aria-label="Next image">›</button>
+        <p class="gallery-dialog-caption"></p>
+      </dialog>
     </main>
     <footer class="footer">
       <div class="container">

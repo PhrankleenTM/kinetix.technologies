@@ -23,6 +23,8 @@ const MIME = {
   ".txt": "text/plain; charset=utf-8",
 };
 
+const portal = require("./api/_lib/portal-store");
+
 const API_HANDLERS = {
   "/sitemap.xml": require("./api/sitemap"),
   "/api/bootstrap": require("./api/bootstrap"),
@@ -35,12 +37,25 @@ const API_HANDLERS = {
   "/api/password": require("./api/password"),
   "/api/contact": require("./api/contact"),
   "/api/newsletter": require("./api/newsletter"),
+  "/api/portal/auth/signup": require("./api/portal/auth/signup"),
+  "/api/portal/auth/login": require("./api/portal/auth/login"),
+  "/api/portal/auth/logout": require("./api/portal/auth/logout"),
+  "/api/portal/auth/status": require("./api/portal/auth/status"),
+  "/api/portal/auth/verify": require("./api/portal/auth/verify"),
+  "/api/portal/auth/forgot-password": require("./api/portal/auth/forgot-password"),
+  "/api/portal/auth/reset-password": require("./api/portal/auth/reset-password"),
+  "/api/portal/auth/profile": require("./api/portal/auth/profile"),
+  "/api/portal/auth/resend-verification": require("./api/portal/auth/resend-verification"),
+  "/api/portal/requests": require("./api/portal/requests"),
+  "/api/portal/admin/requests": require("./api/portal/admin/requests"),
 };
 
 function staticPath(pathname) {
   let value = decodeURIComponent(pathname);
   if (value === "/" || value === "") value = "/index.html";
   if (value === "/admin") value = "/admin.html";
+  if (value === "/portal") value = "/portal/index.html";
+  if (value === "/portal/admin") value = "/portal/admin/index.html";
   if (value.length > 1 && value.endsWith("/")) value = value.slice(0, -1);
   if (!path.extname(value)) value += ".html";
   const resolved = path.resolve(ROOT, "." + value);
@@ -86,6 +101,10 @@ const server = http.createServer(async (req, res) => {
 
     if (API_HANDLERS[route]) {
       await API_HANDLERS[route](req, res);
+      return;
+    }
+    if (route.startsWith("/api/portal/")) {
+      portal.sendJson(res, 404, { error: "Not found" });
       return;
     }
     if (route.startsWith("/api/")) {

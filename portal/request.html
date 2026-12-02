@@ -1,0 +1,11 @@
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Request | Kinetix Portal</title><link rel="stylesheet" href="/portal/assets/css/portal.css"></head>
+<body><div class="portal-shell"><nav class="portal-nav"><a class="portal-brand" href="/portal/dashboard">Kinetix Portal</a><div class="portal-nav-links"><a class="btn" href="/portal/dashboard">Dashboard</a></div></nav>
+<section class="panel"><h2 id="title">Request</h2><div id="meta" class="muted"></div><div id="msg" class="msg hidden"></div><div id="answers" class="stack" style="margin-top:16px"></div></section>
+</div><script src="/portal/assets/js/portal.js"></script><script>
+(async()=>{const user=await Portal.requireAuth(); if(!user) return; const id=Portal.param('id'); if(!id){location.href='/portal/dashboard';return;}
+ try{const r=await Portal.api('/api/portal/requests?id='+encodeURIComponent(id)); const req=r.request;
+  document.getElementById('title').textContent=req.referenceCode+' - '+req.websiteType;
+  document.getElementById('meta').innerHTML=`<span class="badge">${Portal.esc(req.status)}</span> · Updated ${Portal.esc(Portal.fmtDate(req.updatedAt))}`;
+  document.getElementById('answers').innerHTML=(req.answers||[]).map(a=>`<div class="card"><h3>${Portal.esc(a.label||a.fieldKey)}</h3><div>${Portal.esc(Array.isArray(a.value)?a.value.join(', '):String(a.value??''))}</div></div>`).join('')||'<div class="muted">No answers yet.</div>';
+ }catch(err){Portal.setMsg(document.getElementById('msg'), err.message);} })();
+</script></body></html>

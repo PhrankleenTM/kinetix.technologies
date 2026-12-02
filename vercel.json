@@ -10,12 +10,17 @@
     { "source": "/collaborations.html", "destination": "/collaborations", "permanent": true },
     { "source": "/contact.html", "destination": "/contact", "permanent": true },
     { "source": "/admin.html", "destination": "/admin", "permanent": true },
+    { "source": "/portal/index.html", "destination": "/portal", "permanent": true },
+    { "source": "/portal/admin/index.html", "destination": "/portal/admin", "permanent": true },
+    { "source": "/portal/:path.html", "destination": "/portal/:path", "permanent": true },
     { "source": "/case-studies/:slug.html", "destination": "/case-studies/:slug", "permanent": true },
     { "source": "/insights/:slug.html", "destination": "/insights/:slug", "permanent": true }
   ],
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/portal", "destination": "/portal/index.html" },
+    { "source": "/portal/admin", "destination": "/portal/admin/index.html" },
     { "source": "/index", "destination": "/index.html" },
     { "source": "/services", "destination": "/services.html" },
     { "source": "/work", "destination": "/work.html" },

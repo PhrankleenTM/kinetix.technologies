@@ -1,0 +1,15 @@
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | Kinetix Portal</title><link rel="stylesheet" href="/portal/assets/css/portal.css"></head>
+<body><div class="portal-shell"><nav class="portal-nav"><a class="portal-brand" href="/portal">Kinetix Portal</a><div class="portal-nav-links"><a class="btn" href="/portal/signup">Create account</a></div></nav>
+<section class="panel"><h2>Sign in</h2><p class="muted">Access your quote requests, projects, and tickets.</p>
+<form id="form" class="form"><div id="msg" class="msg hidden"></div>
+<div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div>
+<div class="field"><label>Password</label><input name="password" type="password" required autocomplete="current-password"></div>
+<div class="row"><button class="btn primary" type="submit">Sign in</button><a class="btn" href="/portal/forgot-password">Forgot password</a></div>
+</form></section></div>
+<script src="/portal/assets/js/portal.js"></script><script>
+const form=document.getElementById('form'), msg=document.getElementById('msg');
+form.addEventListener('submit', async (e)=>{e.preventDefault(); Portal.clearMsg(msg); const fd=new FormData(form);
+ try{const r=await Portal.api('/api/portal/auth/login',{method:'POST',body:JSON.stringify({email:fd.get('email'),password:fd.get('password')})});
+  const next=Portal.param('next'); location.href = next && next.startsWith('/portal') ? next : (r.user.role==='admin'?'/portal/admin':'/portal/dashboard');
+ }catch(err){Portal.setMsg(msg, err.message);} });
+</script></body></html>

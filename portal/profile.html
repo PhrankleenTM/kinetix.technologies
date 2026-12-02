@@ -1,0 +1,15 @@
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profile | Kinetix Portal</title><link rel="stylesheet" href="/portal/assets/css/portal.css"></head>
+<body><div class="portal-shell"><nav class="portal-nav"><a class="portal-brand" href="/portal/dashboard">Kinetix Portal</a><div class="portal-nav-links"><a class="btn" href="/portal/dashboard">Dashboard</a></div></nav>
+<section class="panel"><h2>Profile</h2><form id="form" class="form"><div id="msg" class="msg hidden"></div>
+<div class="field"><label>Full name</label><input name="fullName" required></div>
+<div class="field"><label>Email</label><input name="email" disabled></div>
+<div class="field"><label>Phone</label><input name="phone"></div>
+<div class="field"><label>Company</label><input name="company"></div>
+<div class="field"><label>New password (optional)</label><input name="password" type="password" minlength="8"></div>
+<button class="btn primary" type="submit">Save profile</button></form></section></div>
+<script src="/portal/assets/js/portal.js"></script><script>
+(async()=>{const user=await Portal.requireAuth(); if(!user) return; const form=document.getElementById('form'); form.fullName.value=user.fullName||''; form.email.value=user.email||''; form.phone.value=user.phone||''; form.company.value=user.company||'';
+ form.addEventListener('submit', async (e)=>{e.preventDefault(); const msg=document.getElementById('msg'); Portal.clearMsg(msg); const fd=new FormData(form);
+  const body={fullName:fd.get('fullName'),phone:fd.get('phone'),company:fd.get('company')}; if(fd.get('password')) body.password=fd.get('password');
+  try{await Portal.api('/api/portal/auth/profile',{method:'POST',body:JSON.stringify(body)}); Portal.setMsg(msg,'Profile saved.',true); form.password.value='';}catch(err){Portal.setMsg(msg,err.message);} });})();
+</script></body></html>

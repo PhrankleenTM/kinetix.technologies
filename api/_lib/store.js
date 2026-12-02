@@ -547,6 +547,10 @@ function readBody(req, limit = 12 * 1024 * 1024) {
 }
 
 module.exports = {
+  blobSdk,
+  getAccessOrder,
+  readBlobStream,
+
   DEFAULT_PASSWORD,
   UPLOAD_DIR,
   blobConfigured,

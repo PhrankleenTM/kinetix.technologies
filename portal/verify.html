@@ -1,0 +1,8 @@
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verify Email | Kinetix Portal</title><link rel="stylesheet" href="/portal/assets/css/portal.css"></head>
+<body><div class="portal-shell"><section class="panel"><h2>Email verification</h2><div id="msg" class="msg hidden"></div><p class="muted" id="info">Verifying...</p><a class="btn" href="/portal/dashboard">Go to dashboard</a></section></div>
+<script src="/portal/assets/js/portal.js"></script><script>
+(async()=>{const msg=document.getElementById('msg'), info=document.getElementById('info'); const token=Portal.param('token');
+ if(!token){info.textContent='Missing verification token.'; return;}
+ try{await Portal.api('/api/portal/auth/verify',{method:'POST',body:JSON.stringify({token})}); info.textContent='Email verified. Redirecting...'; setTimeout(()=>location.href='/portal/dashboard',800);}catch(err){Portal.setMsg(msg,err.message); info.textContent='';}
+})();
+</script></body></html>

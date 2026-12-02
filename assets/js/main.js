@@ -79,6 +79,10 @@
     document.body.classList.add('is-leaving');
     setTimeout(() => { location.href = url.href; }, 160);
   });
+  window.addEventListener('pageshow', e => {
+    document.body.classList.remove('is-leaving');
+    if (e.persisted) { document.body.style.animation = 'none'; requestAnimationFrame(() => { document.body.style.animation = ''; }); }
+  });
 
   // reveal on scroll
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });

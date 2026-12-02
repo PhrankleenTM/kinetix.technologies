@@ -1,0 +1,19 @@
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>New Request | Kinetix Portal</title><link rel="stylesheet" href="/portal/assets/css/portal.css"></head>
+<body><div class="portal-shell"><nav class="portal-nav"><a class="portal-brand" href="/portal/dashboard">Kinetix Portal</a><div class="portal-nav-links"><a class="btn" href="/portal/dashboard">Dashboard</a></div></nav>
+<section class="panel"><h2>New Quote Request</h2><p class="muted">Start with the basics. You can save as draft and return later.</p>
+<form id="form" class="form"><div id="msg" class="msg hidden"></div>
+<div class="field"><label>Website/system type</label><select name="websiteType"><option value="business">Business / corporate website</option><option value="ecommerce">E-commerce website</option><option value="portfolio">Portfolio / personal</option><option value="landing">Landing page</option><option value="webapp">Web application / SaaS</option><option value="healthcare">Clinic / hospital / healthcare</option><option value="erp">ERP / CRM / internal tool</option><option value="other">Other / not sure</option></select></div>
+<div class="field"><label>Business or organisation name</label><input name="business" required></div>
+<div class="field"><label>Project goal</label><textarea name="goal" required></textarea></div>
+<div class="field"><label>Budget range</label><select name="budget"><option>Not sure, advise me</option><option>Under NGN 500,000</option><option>NGN 500,000 - 2,000,000</option><option>NGN 2,000,000 - 5,000,000</option><option>Above NGN 5,000,000</option></select></div>
+<div class="row"><button class="btn" name="action" value="draft" type="submit">Save draft</button><button class="btn primary" name="action" value="submit" type="submit">Submit request</button></div>
+</form></section></div>
+<script src="/portal/assets/js/portal.js"></script><script>
+(async()=>{const user=await Portal.requireAuth(); if(!user) return; const type=Portal.param('type'); if(type) document.querySelector('[name=websiteType]').value=type;
+ const form=document.getElementById('form'), msg=document.getElementById('msg');
+ form.addEventListener('submit', async (e)=>{e.preventDefault(); Portal.clearMsg(msg); const submit=e.submitter?.value==='submit'; const fd=new FormData(form);
+  const answers=[['business','Business name',fd.get('business')],['goal','Project goal',fd.get('goal')],['budget','Budget range',fd.get('budget')]].map(([fieldKey,label,value])=>({fieldKey,label,type:'text',value}));
+  try{const r=await Portal.api('/api/portal/requests',{method:'POST',body:JSON.stringify({websiteType:fd.get('websiteType'),answers,formSchemaVersion:'v1-foundation',submit})});
+   location.href='/portal/request?id='+encodeURIComponent(r.request.id);
+  }catch(err){Portal.setMsg(msg, err.message);} });})();
+</script></body></html>

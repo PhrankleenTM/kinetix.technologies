@@ -1,6 +1,6 @@
-const auth = require("../_lib/portal-auth");
-const db = require("../_lib/db");
-const portal = require("../_lib/portal-store");
+const auth = require("../portal-auth");
+const db = require("../db");
+const portal = require("../portal-store");
 
 const ALLOWED = { "image/png":"png","image/jpeg":"jpg","image/webp":"webp","application/pdf":"pdf" };
 

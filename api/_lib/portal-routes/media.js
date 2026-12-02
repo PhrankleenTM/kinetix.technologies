@@ -1,6 +1,6 @@
-const auth = require("../_lib/portal-auth");
-const db = require("../_lib/db");
-const portal = require("../_lib/portal-store");
+const auth = require("../portal-auth");
+const db = require("../db");
+const portal = require("../portal-store");
 
 async function pipe(stream, res) {
   if (typeof stream.pipe === "function") { stream.on("error", () => res.end()); stream.pipe(res); return; }

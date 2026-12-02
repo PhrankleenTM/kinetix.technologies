@@ -369,6 +369,7 @@ module.exports = {
   addSubmission,
   addUpload,
   configured,
+  ensureSchema,
   getAdmin,
   getKV,
   getUpload,

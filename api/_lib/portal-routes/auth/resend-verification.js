@@ -1,5 +1,5 @@
-﻿const auth = require("../../_lib/portal-auth");
-const portal = require("../../_lib/portal-store");
+const auth = require("../../portal-auth");
+const portal = require("../../portal-store");
 
 module.exports = async function handler(req, res) {
   try {
@@ -12,7 +12,7 @@ module.exports = async function handler(req, res) {
     const base = process.env.PORTAL_BASE_URL || (req.headers.origin || "");
     const verifyUrl = `${base}/portal/verify?token=${encodeURIComponent(token)}`;
     try {
-      const mail = require("../../_lib/mail");
+      const mail = require("../../mail");
       if (mail.configured()) await mail.sendMail({ subject: "Verify your Kinetix Portal account", text: `Verify your email: ${verifyUrl}` });
     } catch {}
     return auth.sendJson(res, 200, { ok: true, verifyUrl: process.env.NODE_ENV === "production" ? undefined : verifyUrl });

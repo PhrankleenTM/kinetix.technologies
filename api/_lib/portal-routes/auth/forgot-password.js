@@ -1,5 +1,5 @@
-﻿const auth = require("../../_lib/portal-auth");
-const portal = require("../../_lib/portal-store");
+const auth = require("../../portal-auth");
+const portal = require("../../portal-store");
 
 module.exports = async function handler(req, res) {
   try {
@@ -16,7 +16,7 @@ module.exports = async function handler(req, res) {
         const base = process.env.PORTAL_BASE_URL || (req.headers.origin || "");
         const resetUrl = `${base}/portal/reset-password?token=${encodeURIComponent(token)}`;
         try {
-          const mail = require("../../_lib/mail");
+          const mail = require("../../mail");
           if (mail.configured()) await mail.sendMail({ subject: "Reset your Kinetix Portal password", text: `Reset your password: ${resetUrl}\n\nThis link expires in 2 hours.` });
         } catch {}
         await auth.audit("user", user.id, "password_reset_requested", user.id, {});

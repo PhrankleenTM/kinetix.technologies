@@ -1,5 +1,5 @@
-﻿const db = require("../../_lib/db");
-const auth = require("../../_lib/portal-auth");
+const db = require("../../db");
+const auth = require("../../portal-auth");
 
 module.exports = async function handler(req, res) {
   try {

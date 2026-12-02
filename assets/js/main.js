@@ -66,9 +66,11 @@
 
   // page transition
   const clearLeaving = () => {
-    document.body.classList.remove('is-leaving');
-    document.body.style.opacity = '';
-    document.body.style.transition = '';
+    const b = document.body;
+    b.classList.remove('is-leaving');
+    b.style.opacity = '';
+    b.style.transition = '';
+    b.style.pointerEvents = '';
   };
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -85,9 +87,12 @@
     setTimeout(() => { location.href = url.href; }, 160);
   });
   window.addEventListener('pagehide', clearLeaving);
-  window.addEventListener('pageshow', e => {
+  window.addEventListener('pageshow', () => {
     clearLeaving();
-    if (e.persisted) { document.body.style.animation = 'none'; requestAnimationFrame(() => { document.body.style.animation = ''; }); }
+    const b = document.body;
+    b.style.animation = 'none';
+    b.style.opacity = '1';
+    requestAnimationFrame(() => { b.style.animation = ''; b.style.opacity = ''; });
   });
 
   // reveal on scroll

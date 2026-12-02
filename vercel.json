@@ -17,6 +17,7 @@
     { "source": "/insights/:slug.html", "destination": "/insights/:slug", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/api/portal/(.*)", "destination": "/api/portal" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/portal", "destination": "/portal/index.html" },

@@ -4,8 +4,12 @@
 <div class="grid cards" id="cards"></div>
 <section class="panel"><div class="row" style="justify-content:space-between"><h2>My Requests</h2><a class="btn primary" href="/portal/requests/new">New Quote Request</a></div><div id="msg" class="msg hidden"></div><div style="overflow:auto"><table class="table"><thead><tr><th>Reference</th><th>Type</th><th>Status</th><th>Updated</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="muted">Loading...</td></tr></tbody></table></div></section>
 </div><script src="/portal/assets/js/portal.js"></script><script>
-(async()=>{const user=await Portal.requireAuth(); if(!user) return; document.getElementById('hello').textContent=`Hello, ${user.fullName.split(' ')[0]||'there'}`;
+(async()=>{const user=await Portal.requireAuth(); if(!user) return;
+ if(user.role==='admin' && Portal.param('client')!=='1'){location.href='/portal/admin'; return;}
+ document.getElementById('hello').textContent=`Hello, ${user.fullName.split(' ')[0]||'there'}`;
  document.getElementById('logout').onclick=async()=>{await Portal.api('/api/portal/auth/logout',{method:'POST'}); location.href='/portal/login';};
+ const nav=document.querySelector('.portal-nav-links');
+ if(user.role==='admin'){nav.insertAdjacentHTML('afterbegin','<a class="btn" href="/portal/admin">Admin</a>');}
  try{const [r,pr,tr]=await Promise.all([Portal.api('/api/portal/requests'),Portal.api('/api/portal/projects'),Portal.api('/api/portal/tickets')]); const reqs=r.requests||[]; const projects=pr.projects||[]; const tickets=tr.tickets||[];
   const counts={open:reqs.filter(x=>!['closed','declined','accepted'].includes(x.status)).length, quotes:reqs.filter(x=>x.status==='quote_sent').length, projects:projects.filter(x=>x.status!=='completed').length, tickets:tickets.filter(x=>['open','in_progress','waiting_on_client','reopened'].includes(x.status)).length};
   document.getElementById('cards').innerHTML=[['Open requests',counts.open,'/portal/requests/new'],['Quotes awaiting response',counts.quotes,'/portal/dashboard'],['Active projects',counts.projects,'/portal/projects'],['Open tickets',counts.tickets,'/portal/projects']].map(([k,v,href])=>`<a class="card" href="${href}"><h3>${k}</h3><div class="value">${v}</div></a>`).join('');

@@ -8,22 +8,27 @@ async function ensureSeedAdmin() {
   await db.ensureSchema();
   const email = auth.normalizeEmail(process.env.PORTAL_ADMIN_EMAIL || "kinetix.technologies.web@gmail.com");
   const name = auth.clean(process.env.PORTAL_ADMIN_NAME || "Kinetix Admin", 120);
-  const existing = await db.query("SELECT id, role, email_verified_at FROM portal_users WHERE email=$1 LIMIT 1", [email]);
+  const existing = await db.query("SELECT id FROM portal_users WHERE email=$1 LIMIT 1", [email]);
+  let adminId;
   if (existing.rows[0]) {
+    adminId = existing.rows[0].id;
     await db.query(
       `UPDATE portal_users SET role='admin', is_active=true, full_name=COALESCE(NULLIF($2,''),full_name), email_verified_at=COALESCE(email_verified_at,now()), updated_at=now() WHERE id=$1`,
-      [existing.rows[0].id, name]
+      [adminId, name]
     );
-    return;
+  } else {
+    const password = process.env.PORTAL_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || "admin12345";
+    const pw = auth.hashPassword(password);
+    const created = await db.query(
+      `INSERT INTO portal_users(full_name,email,role,password_hash,password_salt,is_active,email_verified_at)
+       VALUES($1,$2,'admin',$3,$4,true,now())
+       ON CONFLICT(email) DO UPDATE SET role='admin', is_active=true, email_verified_at=COALESCE(portal_users.email_verified_at,now()), updated_at=now()
+       RETURNING id`,
+      [name, email, pw.hash, pw.salt]
+    );
+    adminId = created.rows[0].id;
   }
-  const password = process.env.PORTAL_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || "admin12345";
-  const pw = auth.hashPassword(password);
-  await db.query(
-    `INSERT INTO portal_users(full_name,email,role,password_hash,password_salt,is_active,email_verified_at)
-     VALUES($1,$2,'admin',$3,$4,true,now())
-     ON CONFLICT(email) DO UPDATE SET role='admin', is_active=true, email_verified_at=COALESCE(portal_users.email_verified_at,now()), updated_at=now()`,
-    [name, email, pw.hash, pw.salt]
-  );
+  await db.query(`UPDATE portal_users SET role='client', updated_at=now() WHERE role='admin' AND id<>$1`, [adminId]);
 }
 
 async function createUser({ fullName, email, phone, company, password }) {

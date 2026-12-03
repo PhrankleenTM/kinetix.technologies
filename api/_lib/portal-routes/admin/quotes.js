@@ -54,9 +54,24 @@ module.exports = async function handler(req,res){
         const quote = q.rows[0];
         for(const it of items){ await db.query(`INSERT INTO portal_quote_line_items(quote_id,title,description,quantity,unit_price,line_total,sort_order) VALUES($1,$2,$3,$4,$5,$6,$7)`,[quote.id,it.title,it.description||null,it.quantity,it.unitPrice,it.lineTotal,it.sortOrder]); }
         await auth.audit("quote", quote.id, "created", admin.id, {requestId, version});
-        if (reqRow.status === "submitted") {
-          await db.query(`UPDATE portal_quote_requests SET status='in_review', updated_at=now() WHERE id=$1`, [requestId]);
-          await portal.recordStatus(requestId, reqRow.status, "in_review", admin.id, `Quote v${version} drafted`);
+        const wantSend = body.send === true;
+        if (wantSend) {
+          if (reqRow.status === "submitted") await portal.recordStatus(requestId, reqRow.status, "in_review", admin.id, `Quote v${version} drafted`);
+          await db.query(`UPDATE portal_quotes SET status='sent', sent_at=now(), updated_at=now() WHERE id=$1`, [quote.id]);
+          await db.query(`UPDATE portal_quote_requests SET status='quote_sent', updated_at=now() WHERE id=$1`, [requestId]);
+          await portal.recordStatus(requestId, reqRow.status, 'quote_sent', admin.id, `Quote v${version} sent`);
+          const base = process.env.PORTAL_BASE_URL || process.env.PUBLIC_BASE_URL || 'https://kinetixtechnologies.vercel.app';
+          const accessToken = await portal.createToken(reqRow.client_id, "request_access", 168);
+          const link = `${base}/portal/request?id=${requestId}&accessToken=${accessToken}`;
+          await portal.notifyUser(reqRow.client_id, 'quote_sent', `Quote ready: ${reqRow.reference_code}`, `Quote v${version} is ready for review.`, link);
+          await auth.audit("quote", quote.id, "created_and_sent", admin.id, {requestId, version});
+          try { const client = await portal.getUserById(reqRow.client_id); if(client) await require("../../portal-mail").sendUserMail({ to: client.email, subject:`Quote ready: ${reqRow.reference_code}`, text:`Hi ${client.full_name||'there'},\n\nYour quote (v${version}) for ${reqRow.reference_code} is ready.\n\nView it here: ${link}\n` }); } catch(e){ await auth.audit("quote", quote.id, "send_email_failed", admin.id, {error:e.message}); }
+        } else {
+          if (reqRow.status === "submitted") {
+            await db.query(`UPDATE portal_quote_requests SET status='in_review', updated_at=now() WHERE id=$1`, [requestId]);
+            await portal.recordStatus(requestId, reqRow.status, "in_review", admin.id, `Quote v${version} drafted`);
+          }
+          await auth.audit("quote", quote.id, "created", admin.id, {requestId, version});
         }
         const data = await portal.getQuoteById(quote.id);
         return auth.sendJson(res,201,{ok:true, quote:portal.publicQuote(data.quote,data.items,data.messages)});
@@ -90,7 +105,7 @@ module.exports = async function handler(req,res){
       if(action === "send"){
         if(quote.status !== "draft") return auth.sendJson(res,409,{error:"Only draft quotes can be sent"});
         const cur = await portal.getQuoteById(quoteId);
-        if(!cur.items.length) return auth.sendJson(res,400,{error:"Add line items before sending"});
+        if(!cur.quote || Number(cur.quote.total||0) <= 0) return auth.sendJson(res,400,{error:"Enter a price before sending"});
         await db.query(`UPDATE portal_quotes SET status='sent', sent_at=now(), updated_at=now() WHERE id=$1`, [quoteId]);
         await db.query(`UPDATE portal_quote_requests SET status='quote_sent', updated_at=now() WHERE id=$1`, [quote.request_id]);
         await portal.recordStatus(quote.request_id, reqRow.status, 'quote_sent', admin.id, `Quote v${quote.version} sent`);

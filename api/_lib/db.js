@@ -112,13 +112,15 @@ async function ensureSchema() {
           CREATE TABLE IF NOT EXISTS portal_tokens (
             id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
             user_id uuid NOT NULL REFERENCES portal_users(id) ON DELETE CASCADE,
-            kind text NOT NULL CHECK (kind IN ('verify','reset')),
+            kind text NOT NULL CHECK (kind IN ('verify','reset','request_access')),
             token_hash text NOT NULL,
             expires_at timestamptz NOT NULL,
             used_at timestamptz,
             created_at timestamptz NOT NULL DEFAULT now()
           )
         `);
+        await client.query(`ALTER TABLE portal_tokens DROP CONSTRAINT IF EXISTS portal_tokens_kind_check`);
+        await client.query(`ALTER TABLE portal_tokens ADD CONSTRAINT portal_tokens_kind_check CHECK (kind IN ('verify','reset','request_access'))`);
         await client.query(`
           CREATE TABLE IF NOT EXISTS portal_settings (
             key text PRIMARY KEY,

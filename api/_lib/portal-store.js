@@ -8,16 +8,14 @@ async function ensureSeedAdmin() {
   await db.ensureSchema();
   const email = auth.normalizeEmail(process.env.PORTAL_ADMIN_EMAIL || "kinetix.technologies.web@gmail.com");
   const name = auth.clean(process.env.PORTAL_ADMIN_NAME || "Kinetix Admin", 120);
-  const configured = await db.query("SELECT id, role FROM portal_users WHERE email=$1 LIMIT 1", [email]);
-  if (configured.rows[0]) {
+  const existing = await db.query("SELECT id, role, email_verified_at FROM portal_users WHERE email=$1 LIMIT 1", [email]);
+  if (existing.rows[0]) {
     await db.query(
       `UPDATE portal_users SET role='admin', is_active=true, full_name=COALESCE(NULLIF($2,''),full_name), email_verified_at=COALESCE(email_verified_at,now()), updated_at=now() WHERE id=$1`,
-      [configured.rows[0].id, name]
+      [existing.rows[0].id, name]
     );
     return;
   }
-  const existing = await db.query("SELECT id FROM portal_users WHERE role='admin' LIMIT 1");
-  if (existing.rows[0]) return;
   const password = process.env.PORTAL_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || "admin12345";
   const pw = auth.hashPassword(password);
   await db.query(

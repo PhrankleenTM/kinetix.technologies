@@ -14,8 +14,6 @@
    const q=await Portal.api('/api/portal/quotes?requestId='+encodeURIComponent(id)+(accessToken?`&accessToken=${encodeURIComponent(accessToken)}`:''));
    const latest=(q.quotes||[])[0];
    if(!latest){ quoteBox.innerHTML='<div class="muted">No quote yet. We will notify you when it is ready.</div>'; return; }
-   const items=latest.items||[], msgs=latest.messages||[];
-      const lines=items.map(it=>`<tr><td>${Portal.escape(it.title)}${it.description?`<div class="muted">${Portal.escape(it.description)}</div>`:''}</td><td>${Portal.escape(String(it.quantity))}</td><td>${Portal.money(it.unitPrice,latest.currency)}</td><td>${Portal.money(it.lineTotal,latest.currency)}</td></tr>`).join('');
    const canRespond=latest.status==='sent';
    const waNumber='2349019745518';
    const msgs=latest.messages||[];
@@ -34,7 +32,6 @@
     document.getElementById('requestChanges').onclick=()=>{const message=(document.getElementById('quoteMsg').value||'').trim();if(!message){Portal.setMsg(document.getElementById('msg'),'Tell us what you would like changed.');return;}act({action:'request_changes',message});};
     document.getElementById('counterOffer').onclick=()=>{const amount=Portal.parseAmount(document.getElementById('counterAmount').value||''); const message=(document.getElementById('quoteMsg').value||'').trim(); if(!amount){Portal.setMsg(document.getElementById('msg'),'Enter a counter offer amount.');return;} act({action:'counter_offer',amount,currency:latest.currency,message});};
     document.getElementById('counterWhatsapp').onclick=()=>{const amount=Portal.parseAmount(document.getElementById('counterAmount').value||''); const message=(document.getElementById('quoteMsg').value||'').trim(); if(!amount){Portal.setMsg(document.getElementById('msg'),'Enter a counter offer amount first.');return;} const ref=document.getElementById('title').textContent||''; const text=[`Hello Kinetix, I would like to make a counter offer.`,`Request: ${ref}`,`Quote: v${latest.version}`,`Current total: ${Portal.money(latest.total,latest.currency)}`,`My counter offer: ${Portal.money(amount,latest.currency)}`,message?`Note: ${message}`:'',`Request link: ${location.href}`].filter(Boolean).join('\n'); window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`,'_blank','noopener');};
-   }
    }
   }catch(err){ if(err.status===401){quoteBox.innerHTML=`<div class="muted">Sign in or open your secure email link to view this quote. <a href="/portal/login?next=${encodeURIComponent(location.pathname+location.search)}">Sign in</a></div>`;} else quoteBox.innerHTML=`<div class="muted">${Portal.escape(err.message)}</div>`; }
  }

@@ -134,7 +134,7 @@ async function ensureSchema() {
             client_id uuid NOT NULL REFERENCES portal_users(id) ON DELETE CASCADE,
             reference_code text NOT NULL UNIQUE,
             website_type text NOT NULL,
-            status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','in_review','quote_sent','accepted','declined','changes_requested','closed')),
+            status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','in_review','quote_sent','accepted','declined','changes_requested','counter_offered','closed')),
             answers jsonb NOT NULL DEFAULT '[]'::jsonb,
             form_schema_version text NOT NULL DEFAULT 'v1',
             submitted_at timestamptz,
@@ -142,6 +142,8 @@ async function ensureSchema() {
             updated_at timestamptz NOT NULL DEFAULT now()
           )
         `);
+        await client.query(`ALTER TABLE portal_quote_requests DROP CONSTRAINT IF EXISTS portal_quote_requests_status_check`);
+        await client.query(`ALTER TABLE portal_quote_requests ADD CONSTRAINT portal_quote_requests_status_check CHECK (status IN ('draft','submitted','in_review','quote_sent','accepted','declined','changes_requested','counter_offered','closed'))`);
         await client.query(`
           CREATE TABLE IF NOT EXISTS portal_request_files (
             id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -210,16 +212,24 @@ async function ensureSchema() {
           )
         `);
         await client.query(`
-          CREATE TABLE IF NOT EXISTS portal_quote_messages (
-            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-            quote_id uuid NOT NULL REFERENCES portal_quotes(id) ON DELETE CASCADE,
-            author_id uuid REFERENCES portal_users(id) ON DELETE SET NULL,
-            body text NOT NULL,
-            created_at timestamptz NOT NULL DEFAULT now()
-          )
-        `);
-        await client.query(`
-          CREATE TABLE IF NOT EXISTS portal_projects (
+            CREATE TABLE IF NOT EXISTS portal_quote_messages (
+              id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+              quote_id uuid NOT NULL REFERENCES portal_quotes(id) ON DELETE CASCADE,
+              author_id uuid REFERENCES portal_users(id) ON DELETE SET NULL,
+              body text NOT NULL,
+              kind text NOT NULL DEFAULT 'message',
+              amount numeric(14,2),
+              currency text,
+              counter_status text,
+              created_at timestamptz NOT NULL DEFAULT now()
+            )
+          `);
+          await client.query(`ALTER TABLE portal_quote_messages ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'message'`);
+          await client.query(`ALTER TABLE portal_quote_messages ADD COLUMN IF NOT EXISTS amount numeric(14,2)`);
+          await client.query(`ALTER TABLE portal_quote_messages ADD COLUMN IF NOT EXISTS currency text`);
+          await client.query(`ALTER TABLE portal_quote_messages ADD COLUMN IF NOT EXISTS counter_status text`);
+          await client.query(`
+            CREATE TABLE IF NOT EXISTS portal_projects (
             id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
             client_id uuid NOT NULL REFERENCES portal_users(id) ON DELETE CASCADE,
             request_id uuid REFERENCES portal_quote_requests(id) ON DELETE SET NULL,

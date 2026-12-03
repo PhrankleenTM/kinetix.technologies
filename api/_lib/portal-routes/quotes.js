@@ -90,12 +90,27 @@ module.exports = async function handler(req,res){
       if(action === 'request_changes'){
         const message = auth.clean(body.message, 4000);
         if(!message) return auth.sendJson(res,400,{error:'Message is required'});
-        await db.query(`INSERT INTO portal_quote_messages(quote_id,author_id,body) VALUES($1,$2,$3)`, [quoteId, user.id, message]);
+        await db.query(`INSERT INTO portal_quote_messages(quote_id,author_id,body,kind) VALUES($1,$2,$3,'message')`, [quoteId, user.id, message]);
         await db.query(`UPDATE portal_quote_requests SET status='changes_requested', updated_at=now() WHERE id=$1`, [reqRow.id]);
         await portal.recordStatus(reqRow.id, reqRow.status, 'changes_requested', user.id, `Client requested changes on quote v${quote.version}`);
         await auth.audit('quote', quoteId, 'changes_requested', user.id, {requestId:reqRow.id});
         const admins = await db.query(`SELECT id,email,full_name FROM portal_users WHERE role='admin' AND is_active=true`);
         for(const a of admins.rows){ await portal.notifyUser(a.id,'quote_changes_requested',`Quote changes requested: ${reqRow.reference_code}`, `${user.full_name||user.email}: ${message.slice(0,140)}`, `/portal/admin?id=${reqRow.id}`); }
+        const next = await portal.getQuoteById(quoteId);
+        return auth.sendJson(res,200,{ok:true, quote:portal.publicQuote(next.quote,next.items,next.messages)});
+      }
+
+      if(action === 'counter_offer'){
+        const amount = Math.max(0, Number(String(body.amount ?? '').replace(/,/g,'')));
+        if(!amount) return auth.sendJson(res,400,{error:'Counter offer amount is required'});
+        const message = auth.clean(body.message, 4000);
+        const currency = auth.clean(body.currency || quote.currency || 'NGN', 8) || 'NGN';
+        await db.query(`INSERT INTO portal_quote_messages(quote_id,author_id,body,kind,amount,currency,counter_status) VALUES($1,$2,$3,'counter_offer',$4,$5,'pending')`, [quoteId, user.id, message || `Counter offer: ${currency} ${amount}`, amount, currency]);
+        await db.query(`UPDATE portal_quote_requests SET status='counter_offered', updated_at=now() WHERE id=$1`, [reqRow.id]);
+        await portal.recordStatus(reqRow.id, reqRow.status, 'counter_offered', user.id, `Client counter offer ${currency} ${amount} on quote v${quote.version}`);
+        await auth.audit('quote', quoteId, 'counter_offered', user.id, {requestId:reqRow.id, amount, currency});
+        const admins = await db.query(`SELECT id FROM portal_users WHERE role='admin' AND is_active=true`);
+        for(const a of admins.rows){ await portal.notifyUser(a.id,'quote_counter_offer',`Counter offer: ${reqRow.reference_code}`, `${user.full_name||user.email} offered ${currency} ${amount}.`, `/portal/admin?id=${reqRow.id}`); }
         const next = await portal.getQuoteById(quoteId);
         return auth.sendJson(res,200,{ok:true, quote:portal.publicQuote(next.quote,next.items,next.messages)});
       }

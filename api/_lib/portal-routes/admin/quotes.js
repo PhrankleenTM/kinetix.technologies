@@ -123,9 +123,40 @@ module.exports = async function handler(req,res){
           [quote.request_id, version, auth.clean(body.currency||cur.quote.currency||'NGN',8), subtotal, auth.clean(body.discountLabel ?? cur.quote.discount_label ?? '',120)||null, discountAmount, total, auth.clean(body.terms ?? cur.quote.terms ?? '',8000)||null, validDate(body.validUntil ?? cur.quote.valid_until ?? null)]);
         const nq = q.rows[0];
         for(const it of items){ await db.query(`INSERT INTO portal_quote_line_items(quote_id,title,description,quantity,unit_price,line_total,sort_order) VALUES($1,$2,$3,$4,$5,$6,$7)`,[nq.id,it.title,it.description||null,it.quantity,it.unitPrice,it.lineTotal,it.sortOrder]); }
+        if(body.counterMessageId) await db.query(`UPDATE portal_quote_messages SET counter_status='superseded' WHERE id=$1 AND quote_id=$2 AND kind='counter_offer'`, [auth.assertUuid(body.counterMessageId,"counter message id"), quoteId]);
         await auth.audit("quote", nq.id, "revised_from", admin.id, {fromQuoteId:quoteId});
         const next = await portal.getQuoteById(nq.id);
         return auth.sendJson(res,201,{ok:true, quote:portal.publicQuote(next.quote,next.items,next.messages)});
+      }
+
+      if(action === "accept_counter"){
+        const counterMessageId = auth.assertUuid(body.counterMessageId, "counter message id");
+        const msg = await db.query(`SELECT * FROM portal_quote_messages WHERE id=$1 AND quote_id=$2 AND kind='counter_offer'`, [counterMessageId, quoteId]);
+        const counter = msg.rows[0];
+        if(!counter) return auth.sendJson(res,404,{error:"Counter offer not found"});
+        if(counter.counter_status && counter.counter_status !== 'pending') return auth.sendJson(res,409,{error:"Counter offer already handled"});
+        const cur = await portal.getQuoteById(quoteId);
+        const version = await portal.nextQuoteVersion(quote.request_id);
+        const amount = Math.max(0, Number(counter.amount||0));
+        const currency = auth.clean(counter.currency || cur.quote.currency || 'NGN', 8) || 'NGN';
+        await db.query(`UPDATE portal_quotes SET status='superseded', updated_at=now() WHERE id=$1 AND status IN ('sent','draft','declined','accepted')`, [quoteId]);
+        const q = await db.query(`INSERT INTO portal_quotes(request_id,version,status,currency,subtotal,discount_label,discount_amount,total,terms,valid_until,sent_at,responded_at,responded_by) VALUES($1,$2,'accepted',$3,$4,$5,$6,$7,$8,$9,now(),now(),$10) RETURNING *`,
+          [quote.request_id, version, currency, amount, 'Agreed counter offer', 0, amount, auth.clean(cur.quote.terms||'',8000)||null, validDate(cur.quote.valid_until || null), admin.id]);
+        const nq = q.rows[0];
+        await db.query(`INSERT INTO portal_quote_line_items(quote_id,title,description,quantity,unit_price,line_total,sort_order) VALUES($1,$2,$3,$4,$5,$6,0)`, [nq.id,'Agreed amount', `Accepted client counter offer from quote v${quote.version}`, 1, amount, amount]);
+        await db.query(`UPDATE portal_quote_messages SET counter_status='accepted' WHERE id=$1`, [counterMessageId]);
+        await db.query(`UPDATE portal_quote_requests SET status='accepted', updated_at=now() WHERE id=$1`, [reqRow.id]);
+        await portal.recordStatus(reqRow.id, reqRow.status, 'accepted', admin.id, `Admin accepted counter offer ${currency} ${amount}`);
+        const existingProject = await db.query(`SELECT id FROM portal_projects WHERE quote_id=$1 OR request_id=$2 LIMIT 1`, [nq.id, reqRow.id]);
+        if(!existingProject.rows[0]){
+          const pname = `${reqRow.reference_code} ${reqRow.website_type}`.slice(0,160);
+          const created = await db.query(`INSERT INTO portal_projects(client_id,request_id,quote_id,name,website_type,status) VALUES($1,$2,$3,$4,$5,'not_started') RETURNING id`, [reqRow.client_id, reqRow.id, nq.id, pname, reqRow.website_type]);
+          await portal.notifyUser(reqRow.client_id, "project_created", "Project created", `${pname} is now in your portal.`, `/portal/projects?id=${created.rows[0].id}`);
+        }
+        await portal.notifyUser(reqRow.client_id, 'quote_counter_accepted', `Counter offer accepted: ${reqRow.reference_code}`, `Your counter offer of ${currency} ${amount} was accepted.`, `/portal/request?id=${reqRow.id}`);
+        await auth.audit("quote", nq.id, "counter_accepted", admin.id, {fromQuoteId:quoteId,counterMessageId,amount,currency});
+        const next = await portal.getQuoteById(nq.id);
+        return auth.sendJson(res,200,{ok:true, quote:portal.publicQuote(next.quote,next.items,next.messages)});
       }
 
       return auth.sendJson(res,400,{error:"Unsupported action"});

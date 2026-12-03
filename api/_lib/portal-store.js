@@ -128,7 +128,7 @@ async function nextReferenceCode() {
   return "QR-" + String(n).padStart(4, "0");
 }
 
-const STATUS_LABELS = { draft:"Draft", submitted:"Received", in_review:"In review", quote_sent:"Quote ready", accepted:"Accepted", declined:"Declined", changes_requested:"Changes requested", closed:"Closed" };
+const STATUS_LABELS = { draft:"Draft", submitted:"Received", in_review:"In review", quote_sent:"Quote ready", accepted:"Accepted", declined:"Declined", changes_requested:"Changes requested", counter_offered:"Counter offer received", closed:"Closed" };
 function statusLabel(status){ return STATUS_LABELS[status] || status; }
 function publicRequest(row) {
   return {
@@ -190,7 +190,7 @@ function publicQuote(row, items=[], messages=[]){ return {
   validUntil: row.valid_until, pdfPath: row.pdf_path || "", sentAt: row.sent_at, respondedAt: row.responded_at,
   createdAt: row.created_at, updatedAt: row.updated_at, items: items.map(publicLineItem), messages: messages.map(publicQuoteMessage)
 }; }
-function publicQuoteMessage(row){ return { id: row.id, quoteId: row.quote_id, authorId: row.author_id, body: row.body, createdAt: row.created_at, authorName: row.author_name || null, authorRole: row.author_role || null }; }
+function publicQuoteMessage(row){ return { id: row.id, quoteId: row.quote_id, authorId: row.author_id, body: row.body, kind: row.kind || "message", amount: row.amount == null ? null : money(row.amount), currency: row.currency || null, counterStatus: row.counter_status || null, createdAt: row.created_at, authorName: row.author_name || null, authorRole: row.author_role || null }; }
 async function nextQuoteVersion(requestId){
   const r = await db.query("SELECT COALESCE(MAX(version),0)::int AS v FROM portal_quotes WHERE request_id=$1", [requestId]);
   return (r.rows[0]?.v || 0) + 1;

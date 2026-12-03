@@ -20,7 +20,7 @@
  function esc(s){ return Portal.escape(s); }
  function getSteps(){ return QuoteSchema.steps(); }
  function currentFields(){ return QuoteSchema.fieldsFor(values).filter(f=>f.step===getSteps()[currentStep].id); }
- function setValue(key,val){ values[key]=val; dirty=true; scheduleAutosave(); render(); }
+ function setValue(key,val){ values[key]=val; dirty=true; scheduleAutosave(); }
  function scheduleAutosave(){ clearTimeout(autosaveTimer); autosaveTimer=setTimeout(()=>saveDraft(true),1200); }
  function inputHtml(f){
   const v=values[f.key]??(f.type==='multiselect'?[]:''); const req=f.required?'required':'';

@@ -17,7 +17,7 @@
    const items=latest.items||[], msgs=latest.messages||[];
       const lines=items.map(it=>`<tr><td>${Portal.escape(it.title)}${it.description?`<div class="muted">${Portal.escape(it.description)}</div>`:''}</td><td>${Portal.escape(String(it.quantity))}</td><td>${Portal.money(it.unitPrice,latest.currency)}</td><td>${Portal.money(it.lineTotal,latest.currency)}</td></tr>`).join('');
    const canRespond=latest.status==='sent';
-   const waNumber='2340000000000';
+   const waNumber='2349019745518';
    quoteBox.innerHTML=`<div class="card quote-card">
     <div class="row" style="justify-content:space-between;align-items:flex-start"><div><strong>Quote v${Portal.escape(String(latest.version))}</strong><div class="muted">${latest.validUntil?'Valid until '+Portal.escape(Portal.fmtDate(latest.validUntil)):'No expiry set'}</div></div><span class="badge">${Portal.escape(Portal.quoteLabel(latest.status))}</span></div>
     <div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Total</th></tr></thead><tbody>${lines||'<tr><td colspan="4" class="muted">No line items.</td></tr>'}</tbody></table></div>

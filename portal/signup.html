@@ -1,19 +1,77 @@
-﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create account | Kinetix Portal</title><link rel="stylesheet" href="/portal/assets/css/portal.css"></head>
-<body><div class="portal-shell"><nav class="portal-nav"><a class="portal-brand" href="/portal">Kinetix Portal</a><div class="portal-nav-links"><a class="btn" href="/portal/login">Sign in</a></div></nav>
-<section class="panel"><h2>Create account</h2><p class="muted">Start your quote request with a Kinetix client account.</p>
-<form id="form" class="form"><div id="msg" class="msg hidden"></div>
-<div class="field"><label>Full name</label><input name="fullName" required></div>
-<div class="field"><label>Email</label><input name="email" type="email" required></div>
-<div class="field"><label>Phone (optional)</label><input name="phone"></div>
-<div class="field"><label>Company (optional)</label><input name="company"></div>
-<div class="field"><label>Password</label><input name="password" type="password" minlength="8" required></div>
-<div class="row"><button class="btn primary" type="submit">Create account</button></div>
-</form></section></div>
-<script src="/portal/assets/js/portal.js"></script><script>
-const form=document.getElementById('form'), msg=document.getElementById('msg');
-form.addEventListener('submit', async (e)=>{e.preventDefault(); Portal.clearMsg(msg); const fd=new FormData(form);
- try{const r=await Portal.api('/api/portal/auth/signup',{method:'POST',body:JSON.stringify(Object.fromEntries(fd.entries()))});
-  Portal.setMsg(msg, r.verifyUrl ? `Account created. Dev verify link: ${r.verifyUrl}` : 'Account created. Check your email to verify.', true);
-  setTimeout(()=>location.href='/portal/dashboard', 900);
- }catch(err){Portal.setMsg(msg, err.message);} });
-</script></body></html>
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Create account | Kinetix Portal</title>
+    <link rel="stylesheet" href="/portal/assets/css/portal.css" />
+  </head>
+  <body>
+    <div class="portal-shell">
+      <nav class="portal-nav">
+        <a class="portal-brand" href="/portal">Kinetix Portal</a>
+        <div class="portal-nav-links">
+          <a class="btn" href="/portal/login">Sign in</a>
+        </div>
+      </nav>
+      <section class="panel">
+        <h2>Create account</h2>
+        <p class="muted">
+          Start your quote request with a Kinetix client account.
+        </p>
+        <form id="form" class="form">
+          <div id="msg" class="msg hidden"></div>
+          <div class="field">
+            <label>Full name</label><input name="fullName" required />
+          </div>
+          <div class="field">
+            <label>Email</label><input name="email" type="email" required />
+          </div>
+          <div class="field">
+            <label>Phone (optional)</label><input name="phone" />
+          </div>
+          <div class="field">
+            <label>Company (optional)</label><input name="company" />
+          </div>
+          <div class="field">
+            <label>Password</label
+            ><input name="password" type="password" minlength="8" required />
+          </div>
+          <div class="row">
+            <button class="btn primary" type="submit">Create account</button>
+          </div>
+        </form>
+      </section>
+    </div>
+    <script src="/portal/assets/js/portal.js"></script>
+    <script>
+      const next = Portal.param("next");
+      if (next)
+        document.getElementById("google").href =
+          "/api/portal/auth/google?next=" + encodeURIComponent(next);
+      const form = document.getElementById("form"),
+        msg = document.getElementById("msg");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        Portal.clearMsg(msg);
+        const fd = new FormData(form);
+        try {
+          const r = await Portal.api("/api/portal/auth/signup", {
+            method: "POST",
+            body: JSON.stringify(Object.fromEntries(fd.entries())),
+          });
+          Portal.setMsg(
+            msg,
+            r.verifyUrl
+              ? `Account created. Dev verify link: ${r.verifyUrl}`
+              : "Account created. Check your email to verify.",
+            true,
+          );
+          setTimeout(() => (location.href = "/portal/dashboard"), 900);
+        } catch (err) {
+          Portal.setMsg(msg, err.message);
+        }
+      });
+    </script>
+  </body>
+</html>

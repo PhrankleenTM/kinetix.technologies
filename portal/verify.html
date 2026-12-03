@@ -1,8 +1,18 @@
-﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verify Email | Kinetix Portal</title><link rel="stylesheet" href="/portal/assets/css/portal.css"></head>
-<body><div class="portal-shell"><section class="panel"><h2>Email verification</h2><div id="msg" class="msg hidden"></div><p class="muted" id="info">Verifying...</p><a class="btn" href="/portal/dashboard">Go to dashboard</a></section></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verify Email | Kinetix Portal</title><link rel="stylesheet" href="/portal/assets/css/portal.css"></head>
+<body><div class="portal-shell"><section class="panel"><h2>Access your request</h2><p class="muted">Verify your email and optionally set a password for future sign-in. You can also use Google sign-in later.</p><div id="msg" class="msg hidden"></div>
+<form id="form" class="form-grid">
+<label>Set password (optional)<input name="password" type="password" autocomplete="new-password" placeholder="At least 8 chars, letter+number"></label>
+<label>Confirm password<input name="confirm" type="password" autocomplete="new-password"></label>
+<div class="row"><button class="btn primary" type="submit">Verify and continue</button><a class="btn" id="google" href="/api/portal/auth/google">Use Google instead</a></div>
+</form></section></div>
 <script src="/portal/assets/js/portal.js"></script><script>
-(async()=>{const msg=document.getElementById('msg'), info=document.getElementById('info'); const token=Portal.param('token');
- if(!token){info.textContent='Missing verification token.'; return;}
- try{await Portal.api('/api/portal/auth/verify',{method:'POST',body:JSON.stringify({token})}); info.textContent='Email verified. Redirecting...'; setTimeout(()=>location.href='/portal/dashboard',800);}catch(err){Portal.setMsg(msg,err.message); info.textContent='';}
-})();
+const msg=document.getElementById("msg"), token=Portal.param("token"), next=Portal.param("next")||"/portal/dashboard";
+document.getElementById("google").href="/api/portal/auth/google?next="+encodeURIComponent(next);
+if(!token){Portal.setMsg(msg,"Missing verification token."); document.getElementById("form").classList.add("hidden");}
+document.getElementById("form").addEventListener("submit", async e=>{
+ e.preventDefault(); Portal.clearMsg(msg); const fd=new FormData(e.target); const password=fd.get("password"); const confirm=fd.get("confirm");
+ if(password && password!==confirm) return Portal.setMsg(msg,"Passwords do not match.");
+ try{await Portal.api("/api/portal/auth/verify",{method:"POST",body:JSON.stringify({token,password:password||undefined})}); location.href=next.startsWith("/")?next:"/portal/dashboard";}
+ catch(err){Portal.setMsg(msg,err.message);}
+});
 </script></body></html>

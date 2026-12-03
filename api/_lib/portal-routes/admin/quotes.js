@@ -1,0 +1,139 @@
+const db = require("../../db");
+const auth = require("../../portal-auth");
+const portal = require("../../portal-store");
+
+function validDate(value){
+  if(!value) return null;
+  const d = new Date(value);
+  if(Number.isNaN(d.getTime())) throw new auth.PortalError(400, "Invalid valid-until date", "INVALID_DATE");
+  return d.toISOString().slice(0,10);
+}
+
+function normItems(items){
+  const list = Array.isArray(items)?items.slice(0,100):[];
+  return list.map((it,i)=>{ const qty=Math.max(0,Number(it.quantity||0)); const unit=Math.max(0,Number(it.unitPrice??it.unit_price??0)); const line=Math.round(qty*unit*100)/100; return { title:auth.clean(it.title,160), description:auth.clean(it.description,1000), quantity:qty, unitPrice:unit, lineTotal:line, sortOrder:i }; }).filter(it=>it.title);
+}
+
+module.exports = async function handler(req,res){
+  try{
+    if(req.method === "POST") auth.assertSameOrigin(req);
+    await portal.ensureSeedAdmin();
+    const admin = await auth.requireAdmin(req);
+    const url = new URL(req.url, "http://localhost");
+    const id = url.searchParams.get("id");
+
+    if(req.method==="GET"){
+      if(id){
+        const qid = auth.assertUuid(id, "quote id");
+        const data = await portal.getQuoteById(qid);
+        if(!data) return auth.sendJson(res,404,{error:"Not found"});
+        const reqRow = await portal.getRequestById(data.quote.request_id);
+        return auth.sendJson(res,200,{quote:portal.publicQuote(data.quote,data.items,data.messages), request:reqRow?portal.publicRequest(reqRow):null});
+      }
+      const rows = await db.query(`SELECT q.*, r.reference_code, r.client_id, u.full_name AS client_name, u.email AS client_email FROM portal_quotes q JOIN portal_quote_requests r ON r.id=q.request_id JOIN portal_users u ON u.id=r.client_id ORDER BY q.updated_at DESC LIMIT 200`);
+      return auth.sendJson(res,200,{quotes:rows.rows.map(r=>({...portal.publicQuote(r), referenceCode:r.reference_code, clientName:r.client_name, clientEmail:r.client_email}))});
+    }
+
+    if(req.method==="POST"){
+      const body = await auth.parseJson(req, 512*1024);
+      const action = auth.clean(body.action,40);
+      if(action === "create"){
+        const requestId = auth.assertUuid(body.requestId, "request id");
+        const reqRow = await portal.getRequestById(requestId);
+        if(!reqRow) return auth.sendJson(res,404,{error:"Request not found"});
+        const version = await portal.nextQuoteVersion(requestId);
+        const items = normItems(body.items);
+        if(!items.length) return auth.sendJson(res,400,{error:"At least one line item is required"});
+        const subtotal = items.reduce((s,i)=>s+i.lineTotal,0);
+        const discountAmount = Math.max(0, Number(body.discountAmount||0));
+        const total = Math.max(0, Math.round((subtotal-discountAmount)*100)/100);
+        const q = await db.query(`INSERT INTO portal_quotes(request_id,version,status,currency,subtotal,discount_label,discount_amount,total,terms,valid_until) VALUES($1,$2,'draft',$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
+          [requestId, version, auth.clean(body.currency||'NGN',8), subtotal, auth.clean(body.discountLabel,120)||null, discountAmount, total, auth.clean(body.terms,8000)||null, validDate(body.validUntil)]);
+        const quote = q.rows[0];
+        for(const it of items){ await db.query(`INSERT INTO portal_quote_line_items(quote_id,title,description,quantity,unit_price,line_total,sort_order) VALUES($1,$2,$3,$4,$5,$6,$7)`,[quote.id,it.title,it.description||null,it.quantity,it.unitPrice,it.lineTotal,it.sortOrder]); }
+        await auth.audit("quote", quote.id, "created", admin.id, {requestId, version});
+        if (reqRow.status === "submitted") {
+          await db.query(`UPDATE portal_quote_requests SET status='in_review', updated_at=now() WHERE id=$1`, [requestId]);
+          await portal.recordStatus(requestId, reqRow.status, "in_review", admin.id, `Quote v${version} drafted`);
+        }
+        const data = await portal.getQuoteById(quote.id);
+        return auth.sendJson(res,201,{ok:true, quote:portal.publicQuote(data.quote,data.items,data.messages)});
+      }
+
+      const quoteId = auth.assertUuid(body.quoteId || body.id, "quote id");
+      const data = await portal.getQuoteById(quoteId);
+      if(!data) return auth.sendJson(res,404,{error:"Quote not found"});
+      const quote = data.quote;
+      const reqRow = await portal.getRequestById(quote.request_id);
+      if(!reqRow) return auth.sendJson(res,404,{error:"Request not found"});
+
+      if(action === "update"){
+        if(quote.status !== "draft") return auth.sendJson(res,409,{error:"Only draft quotes can be edited"});
+        const items = normItems(body.items);
+        if(!items.length) return auth.sendJson(res,400,{error:"At least one line item is required"});
+        const subtotal = items.reduce((s,i)=>s+i.lineTotal,0);
+        const discountAmount = Math.max(0, Number(body.discountAmount||0));
+        const total = Math.max(0, Math.round((subtotal-discountAmount)*100)/100);
+        await db.query(`UPDATE portal_quotes SET currency=$2, subtotal=$3, discount_label=$4, discount_amount=$5, total=$6, terms=$7, valid_until=$8, updated_at=now() WHERE id=$1`,
+          [quoteId, auth.clean(body.currency||'NGN',8), subtotal, auth.clean(body.discountLabel,120)||null, discountAmount, total, auth.clean(body.terms,8000)||null, validDate(body.validUntil)]);
+        await db.query(`DELETE FROM portal_quote_line_items WHERE quote_id=$1`, [quoteId]);
+        for(const it of items){ await db.query(`INSERT INTO portal_quote_line_items(quote_id,title,description,quantity,unit_price,line_total,sort_order) VALUES($1,$2,$3,$4,$5,$6,$7)`,[quoteId,it.title,it.description||null,it.quantity,it.unitPrice,it.lineTotal,it.sortOrder]); }
+        await auth.audit("quote", quoteId, "updated", admin.id, {});
+        const next = await portal.getQuoteById(quoteId);
+        return auth.sendJson(res,200,{ok:true, quote:portal.publicQuote(next.quote,next.items,next.messages)});
+      }
+
+      if(action === "send"){
+        if(quote.status !== "draft") return auth.sendJson(res,409,{error:"Only draft quotes can be sent"});
+        const cur = await portal.getQuoteById(quoteId);
+        if(!cur.items.length) return auth.sendJson(res,400,{error:"Add line items before sending"});
+        await db.query(`UPDATE portal_quotes SET status='sent', sent_at=now(), updated_at=now() WHERE id=$1`, [quoteId]);
+        await db.query(`UPDATE portal_quote_requests SET status='quote_sent', updated_at=now() WHERE id=$1`, [quote.request_id]);
+        await portal.recordStatus(quote.request_id, reqRow.status, 'quote_sent', admin.id, `Quote v${quote.version} sent`);
+        const base = process.env.PORTAL_BASE_URL || process.env.PUBLIC_BASE_URL || 'https://kinetixtechnologies.vercel.app';
+        const accessToken = await portal.createToken(reqRow.client_id, "request_access", 168);
+        const link = `${base}/portal/request?id=${reqRow.id}&accessToken=${accessToken}`;
+        await portal.notifyUser(reqRow.client_id, 'quote_sent', `Quote ready: ${reqRow.reference_code}`, `Quote v${quote.version} is ready for review.`, link);
+        await auth.audit("quote", quoteId, "sent", admin.id, {requestId:quote.request_id});
+        try { const client = await portal.getUserById(reqRow.client_id); if(client) await require("../../portal-mail").sendUserMail({ to: client.email, subject:`Quote ready: ${reqRow.reference_code}`, text:`Hi ${client.full_name||'there'},\n\nYour quote (v${quote.version}) for ${reqRow.reference_code} is ready.\n\nView it here: ${link}\n` }); } catch(e){ await auth.audit("quote", quoteId, "send_email_failed", admin.id, {error:e.message}); }
+        const next = await portal.getQuoteById(quoteId);
+        return auth.sendJson(res,200,{ok:true, quote:portal.publicQuote(next.quote,next.items,next.messages)});
+      }
+
+      if(action === "message"){
+        const message = auth.clean(body.message, 4000);
+        if(!message) return auth.sendJson(res,400,{error:"Message is required"});
+        await db.query(`INSERT INTO portal_quote_messages(quote_id,author_id,body) VALUES($1,$2,$3)`, [quoteId, admin.id, message]);
+        await portal.notifyUser(reqRow.client_id, 'quote_message', `New message: ${reqRow.reference_code}`, message.slice(0,140), `/portal/request?id=${reqRow.id}`);
+        await auth.audit("quote", quoteId, "message_sent", admin.id, {requestId:reqRow.id});
+        const next = await portal.getQuoteById(quoteId);
+        return auth.sendJson(res,200,{ok:true, quote:portal.publicQuote(next.quote,next.items,next.messages)});
+      }
+
+      if(action === "revise"){
+        const cur = await portal.getQuoteById(quoteId);
+        const version = await portal.nextQuoteVersion(quote.request_id);
+        const items = normItems(body.items && body.items.length ? body.items : cur.items);
+        if(!items.length) return auth.sendJson(res,400,{error:"Line items required"});
+        const subtotal = items.reduce((s,i)=>s+i.lineTotal,0);
+        const discountAmount = Math.max(0, Number(body.discountAmount ?? cur.quote.discount_amount ?? 0));
+        const total = Math.max(0, Math.round((subtotal-discountAmount)*100)/100);
+        await db.query(`UPDATE portal_quotes SET status='superseded', updated_at=now() WHERE id=$1 AND status IN ('sent','draft','declined','accepted')`, [quoteId]);
+        const q = await db.query(`INSERT INTO portal_quotes(request_id,version,status,currency,subtotal,discount_label,discount_amount,total,terms,valid_until) VALUES($1,$2,'draft',$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
+          [quote.request_id, version, auth.clean(body.currency||cur.quote.currency||'NGN',8), subtotal, auth.clean(body.discountLabel ?? cur.quote.discount_label ?? '',120)||null, discountAmount, total, auth.clean(body.terms ?? cur.quote.terms ?? '',8000)||null, validDate(body.validUntil ?? cur.quote.valid_until ?? null)]);
+        const nq = q.rows[0];
+        for(const it of items){ await db.query(`INSERT INTO portal_quote_line_items(quote_id,title,description,quantity,unit_price,line_total,sort_order) VALUES($1,$2,$3,$4,$5,$6,$7)`,[nq.id,it.title,it.description||null,it.quantity,it.unitPrice,it.lineTotal,it.sortOrder]); }
+        await auth.audit("quote", nq.id, "revised_from", admin.id, {fromQuoteId:quoteId});
+        const next = await portal.getQuoteById(nq.id);
+        return auth.sendJson(res,201,{ok:true, quote:portal.publicQuote(next.quote,next.items,next.messages)});
+      }
+
+      return auth.sendJson(res,400,{error:"Unsupported action"});
+    }
+
+    return auth.sendJson(res,405,{error:"Method not allowed"});
+  }catch(err){
+    if(err instanceof auth.PortalError) return auth.sendJson(res, err.status, {error:err.message, code:err.code});
+    return auth.sendJson(res,500,{error:err.message||"Server error"});
+  }
+};

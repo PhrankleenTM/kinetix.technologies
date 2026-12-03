@@ -6,6 +6,7 @@ const SESSION_COOKIE = "portal_token";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const OAUTH_COOKIE = "portal_oauth";
 
 class PortalError extends Error {
   constructor(status, message, code) {
@@ -151,6 +152,12 @@ function validEmail(value) {
   return EMAIL_RE.test(normalizeEmail(value));
 }
 
+function assertStrongPassword(value) {
+  const pw = String(value == null ? "" : value);
+  if (pw.length < 8) throw new PortalError(400, "Password must be at least 8 characters", "WEAK_PASSWORD");
+  return pw;
+}
+
 function rateLimitKey(req, scope) {
   const ip = clean(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown", 120).split(",")[0].trim();
   return `${scope}:${ip}`;
@@ -185,9 +192,15 @@ async function audit(entityType, entityId, action, actorId, details) {
   ).catch(() => {});
 }
 
+function oauthStateCookie(value, maxAge = 600) {
+  const v = value ? encodeURIComponent(value) : "";
+  if (!value) return `${OAUTH_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`;
+  return `${OAUTH_COOKIE}=${v}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
+}
+
 module.exports = {
   PortalError, sendJson, clean, isUuid, assertUuid, parseJson, getCookie,
-  hashPassword, verifyPassword, createSessionToken, readSession, sessionCookie,
+  hashPassword, verifyPassword, createSessionToken, readSession, getAuth: readSession, sessionCookie,
   clearSessionCookie, requireUser, requireVerifiedUser, requireAdmin, assertOwner,
-  safeUser, normalizeEmail, validEmail, checkRateLimit, audit, assertSameOrigin, SESSION_COOKIE,
+  safeUser, normalizeEmail, validEmail, isEmail: validEmail, assertStrongPassword, checkRateLimit, audit, assertSameOrigin, SESSION_COOKIE, OAUTH_COOKIE, oauthStateCookie,
 };

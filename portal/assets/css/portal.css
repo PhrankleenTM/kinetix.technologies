@@ -20,3 +20,9 @@ a{color:inherit} .portal-shell{max-width:1180px;margin:0 auto;padding:24px}
 .badge{display:inline-flex;padding:4px 10px;border-radius:999px;background:#efe8dc;font-size:.75rem;text-transform:capitalize}
 .stack{display:grid;gap:10px}.hidden{display:none!important}
 @media (max-width:720px){.portal-shell{padding:16px}.portal-nav{flex-direction:column;align-items:flex-start}.table{display:block;overflow:auto}}
+
+.wizard-head{margin:14px 0 18px}.progress{height:8px;background:#e8dfd2;border-radius:999px;overflow:hidden;margin-top:8px}.progress-bar{height:100%;background:var(--p-accent);width:0;transition:width .2s ease}
+.field-err{color:var(--p-danger);font-size:.8rem;min-height:1.1em;margin-top:4px}
+.checks{display:grid;gap:8px}.check{display:flex;gap:8px;align-items:flex-start;font-size:.92rem}
+.panel.subtle{padding:16px;background:#fff}.file-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--p-line)}
+.file-row:last-child{border-bottom:none}

@@ -520,7 +520,7 @@ Live validation completed:
 - After `724652c`, deployed `/assets/js/admin.js`, `/assets/js/cms.js`, and `/assets/css/style.css` were verified to contain the gallery code.
 - `/case-studies/escrohomes` serves the generic template with `.case-gallery-wrap`; live bootstrap has no gallery entries yet, so the gallery stays hidden until images are saved through admin.
 
-## 12. Client Portal foundation (2026-12-02, in progress)
+## 12. Client Portal (2026-12-03, quotes/projects/tickets complete)
 
 Implemented first portal slice on the existing stack (static HTML/CSS/vanilla JS + Node/Vercel serverless + Neon/Postgres + Nodemailer). PRD stack requirements (Supabase, Resend, React/Vite, separate subdomain) intentionally not used per product decision; portal lives under `/portal/*` and `/api/portal/*` in this repo.
 
@@ -528,20 +528,25 @@ Implemented first portal slice on the existing stack (static HTML/CSS/vanilla JS
 
 - **Schema**: `api/_lib/db.js` adds `pgcrypto` and portal tables/indexes: `portal_users`, `portal_tokens`, `portal_settings`, `portal_quote_requests`, `portal_request_files`, `portal_request_status_history`, `portal_internal_notes`, `portal_quotes`, `portal_quote_line_items`, `portal_quote_messages`, `portal_projects`, `portal_tickets`, `portal_ticket_messages`, `portal_ticket_attachments`, `portal_notifications`, `portal_audit`.
 - **Auth/risk controls**: `api/_lib/portal-auth.js` provides `portal_token` cookie session (7-day HMAC, secret in `portal_settings.session_secret`), `requireUser/requireVerifiedUser/requireAdmin`, `assertOwner`, UUID checks, same-origin mutation guard, JSON body limit, in-memory rate limit, audit helper, safe user projection. `api/_lib/portal-store.js` provides admin seed (`PORTAL_ADMIN_EMAIL`/`PORTAL_ADMIN_PASSWORD`), token create/consume, request reference/status helpers.
-- **API routes**: auth (`signup`, `login`, `logout`, `status`, `verify`, `resend-verification`, `forgot-password`, `reset-password`, `profile`), client requests (`api/portal/requests.js` draft/submit/list/get, ownership-checked), admin requests (`api/portal/admin/requests.js`, admin-only list/detail/status/internal note).
-- **Frontend shell**: `portal/index.html`, `login.html`, `signup.html`, `dashboard.html`, `request.html`, `requests/new.html`, `profile.html`, `verify.html`, `verify-pending.html`, `forgot-password.html`, `reset-password.html`, `admin/index.html`; shared `portal/assets/css/portal.css`, `portal/assets/js/portal.js`.
-- **Routing**: `server.js` maps portal handlers/static paths and 404s unknown `/api/portal/*`; `vercel.json` rewrites `/portal` and `/portal/admin`.
-- **Tests**: `tests/portal-authz.test.mjs` covers authz helper presence and request/admin ownership guard markers; `node --check` passed for portal/server/db files.
+- **API routes**: auth (`signup`, `login`, `logout`, `status`, `verify`, `resend-verification`, `forgot-password`, `reset-password`, `profile`, Google `auth/google` + `auth/google/callback`), client requests (draft/submit/list/get, ownership-checked), admin requests (admin-only list/detail/status/internal note), client quotes (GET id/requestId; POST accept/decline/request_changes), admin quotes (GET list/id; POST create/update/send/revise/message), client/projects (GET list/id; admin POST create/update), client/admin tickets (GET list/id with internal-message hiding for clients; POST create/reply/status/update).
+- **Quote behavior**: admin send creates a 7-day `request_access` token and emails/notifies `${PORTAL_BASE_URL}/portal/request?id=...&accessToken=...`; `validDate()` rejects invalid valid-until dates; quote creates require at least one line item.
+- **Frontend shell**: `portal/index.html`, `login.html`, `signup.html`, `dashboard.html`, `request.html`, `requests/new.html`, `profile.html`, `verify.html`, `verify-pending.html`, `forgot-password.html`, `reset-password.html`, `projects.html`, `admin/index.html`, `admin/projects.html`, `admin/tickets.html`; shared `portal/assets/css/portal.css`, `portal/assets/js/portal.js`.
+- **Private media**: `/api/portal/media?fileId=...` proxies Blob files with session + ownership checks (no raw Blob URL); `/api/portal/upload` accepts PNG/JPEG/WebP/PDF <=5MB for draft requests, stores `portal/uploads/*`, and tracks `portal_request_files`.
+- **Client projects/tickets UI**: `portal/projects.html` lists projects/tickets, creates tickets, opens threads, replies, resolves/reopens. Admin `portal/admin/projects.html` updates delivery status/dates/live URL/notes and links tickets; `portal/admin/tickets.html` lists/updates tickets and replies (internal notes supported).
+- **Routing**: `server.js` maps portal handlers/static paths and 404s unknown `/api/portal/*`; `vercel.json` rewrites the portal pages (`/portal`, `/portal/admin`, `login`, `signup`, `dashboard`, `profile`, `requests/new`, `verify`, `verify-pending`, `forgot-password`, `reset-password`, `request`, `projects`, `admin/projects`, `admin/tickets`).
+- **Notifications/audit**: quote sent/message, project status, and ticket create/reply events notify users/admins; actions write `portal_audit` rows.
+- **Tests/checks**: `tests/portal-authz.test.mjs` 3/3 passing; `node --check` passed for portal handlers/store; inline portal HTML scripts parsed; `vercel.json` JSON valid.
 
 ### Known gaps / risks
 
-- Authenticated private media proxy added at /api/portal/media?fileId=... (session + ownership checks, no raw Blob URL). Uploads at /api/portal/upload accept PNG/JPEG/WebP/PDF <=5MB for draft requests; stored as portal/uploads/* in Blob and tracked in portal_request_files.
-- Quote request form is still foundation-only (basic fields + single optional attachment), not full PRD schema-driven wizard with conditional logic/multi-file/autosave.
-- No client/admin quote, project, ticket, notification, or full audit UI/endpoints beyond request basics.
-- Email delivery depends on existing SMTP env; dev flows return verify/reset URLs in non-production responses.
+- Local `.env.local` pulled from Vercel has `DATABASE_URL="[SENSITIVE]"`; local portal API needs a real `DATABASE_URL` (or `vercel dev` with linked env).
+- Request form is schema-driven (conditional logic, multi-file upload, draft save); quote/ticket/project flows are implemented, but no admin project-create form (projects are created from accepted quotes) and no ticket attachment UI.
+- Email delivery depends on SMTP env; dev flows return verify/reset URLs in non-production responses. Google OAuth requires exact Google Console origins/redirect URIs (`/api/portal/auth/google/callback`).
 - Rate limiting is in-memory per server instance; suitable for MVP, not distributed.
-- PRD §17 decisions unresolved: guest quotes, system email/domain, Google sign-in, client-facing status labels, multiple admins/permissions.
-- Back-navigation blank page bug fixed in ssets/js/main.js by clearing is-leaving on pageshow and resetting bfcache animation state.
+- PRD §17 decisions implemented: guest-first requests with account behind scenes, Google sign-in, friendly client labels, single admin MVP. Multiple admins/permissions remain future work.
+- Full authenticated production POST smoke not run to avoid test data.
+- Bfcache blank-page bug fixed in `assets/js/main.js` (clear `is-leaving` on pageshow, reset animation state); user-side verification still pending.
+- Google OAuth client secret was exposed in chat and intentionally not rotated per user direction.
 
 ## 13. Open questions / optional follow-ups
 
@@ -549,4 +554,4 @@ Implemented first portal slice on the existing stack (static HTML/CSS/vanilla JS
 - Add rate limiting/CAPTCHA if public forms attract spam.
 - Replace placeholder social URLs with real profiles if provided.
 - Manual browser pass at desktop/mobile widths after CMS edits; no browser test suite exists.
-- Resolve PRD §17 portal decisions before building quote/ticket/admin workflows that depend on them.
+- Consider multi-admin roles/permissions and ticket attachments as follow-ups.

@@ -44,4 +44,4 @@ async function sendMail({ subject, text, replyTo }) {
   });
 }
 
-module.exports = { configured, header, sendMail };
+module.exports = { configured, header, sendMail, getTransporter };

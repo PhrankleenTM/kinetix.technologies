@@ -1,19 +1,112 @@
-﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>New Request | Kinetix Portal</title><link rel="stylesheet" href="/portal/assets/css/portal.css"></head>
-<body><div class="portal-shell"><nav class="portal-nav"><a class="portal-brand" href="/portal/dashboard">Kinetix Portal</a><div class="portal-nav-links"><a class="btn" href="/portal/dashboard">Dashboard</a></div></nav>
-<section class="panel"><h2>New Quote Request</h2><p class="muted">Start with the basics. You can save as draft and return later.</p>
-<form id="form" class="form"><div id="msg" class="msg hidden"></div>
-<div class="field"><label>Website/system type</label><select name="websiteType"><option value="business">Business / corporate website</option><option value="ecommerce">E-commerce website</option><option value="portfolio">Portfolio / personal</option><option value="landing">Landing page</option><option value="webapp">Web application / SaaS</option><option value="healthcare">Clinic / hospital / healthcare</option><option value="erp">ERP / CRM / internal tool</option><option value="other">Other / not sure</option></select></div>
-<div class="field"><label>Business or organisation name</label><input name="business" required></div>
-<div class="field"><label>Project goal</label><textarea name="goal" required></textarea></div>
-<div class="field"><label>Budget range</label><select name="budget"><option>Not sure, advise me</option><option>Under NGN 500,000</option><option>NGN 500,000 - 2,000,000</option><option>NGN 2,000,000 - 5,000,000</option><option>Above NGN 5,000,000</option></select></div>
-<div class="row"><button class="btn" name="action" value="draft" type="submit">Save draft</button><button class="btn primary" name="action" value="submit" type="submit">Submit request</button></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>New Quote Request | Kinetix Portal</title><link rel="stylesheet" href="/portal/assets/css/portal.css"></head>
+<body><div class="portal-shell"><nav class="portal-nav"><a class="portal-brand" href="/portal">Kinetix Portal</a><div class="portal-nav-links"><a class="btn" href="/portal/dashboard" id="dashLink">Dashboard</a></div></nav>
+<section class="panel"><h2>Request a quote</h2><p class="muted">Tell us what you need. You can save a draft and finish later. Submitting creates your portal access behind the scenes.</p>
+<div id="msg" class="msg hidden"></div>
+<div class="wizard-head"><div id="stepLabel" class="muted"></div><div class="progress"><div id="progressBar" class="progress-bar"></div></div></div>
+<form id="form" class="form" novalidate><div id="fields" class="stack"></div>
+<div class="panel subtle"><h3>Attachments</h3><p class="muted">PNG, JPEG, WebP, PDF. Max 5MB each. Files upload to a saved draft/request.</p>
+<div class="row"><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf"><button type="button" class="btn" id="uploadBtn">Upload files</button></div>
+<div id="fileList" class="stack"></div></div>
+<div class="row"><button type="button" class="btn" id="prevBtn">Back</button><button type="button" class="btn" id="nextBtn">Next</button><button type="button" class="btn" id="saveBtn">Save draft</button><button type="submit" class="btn primary" id="submitBtn">Submit request</button></div>
 </form></section></div>
-<script src="/portal/assets/js/portal.js"></script><script>
-(async()=>{const user=await Portal.requireAuth(); if(!user) return; const type=Portal.param('type'); if(type) document.querySelector('[name=websiteType]').value=type;
- const form=document.getElementById('form'), msg=document.getElementById('msg');
- form.addEventListener('submit', async (e)=>{e.preventDefault(); Portal.clearMsg(msg); const submit=e.submitter?.value==='submit'; const fd=new FormData(form);
-  const answers=[['business','Business name',fd.get('business')],['goal','Project goal',fd.get('goal')],['budget','Budget range',fd.get('budget')]].map(([fieldKey,label,value])=>({fieldKey,label,type:'text',value}));
-  try{const r=await Portal.api('/api/portal/requests',{method:'POST',body:JSON.stringify({websiteType:fd.get('websiteType'),answers,formSchemaVersion:'v1-foundation',submit})});
-   location.href='/portal/request?id='+encodeURIComponent(r.request.id);
-  }catch(err){Portal.setMsg(msg, err.message);} });})();
+<script src="/portal/assets/js/portal.js"></script><script src="/portal/assets/js/quote-schema.js"></script><script>
+(async()=>{
+ const msg=document.getElementById('msg'), fieldsEl=document.getElementById('fields'), form=document.getElementById('form');
+ const status=await Portal.api('/api/portal/auth/status').catch(()=>({authenticated:false}));
+ const user=status.user; const accessToken=Portal.param('accessToken')||localStorage.getItem('portal_access_token')||'';
+ let requestId=Portal.param('id'); let currentStep=0; let values={website_type:Portal.param('type')||'business', full_name:user?.fullName||'', email:user?.email||'', phone:user?.phone||'', company:user?.company||''};
+ let files=[]; let autosaveTimer=null; let dirty=false;
+ if(!user) document.getElementById('dashLink').href='/portal/login';
+ function esc(s){ return Portal.escape(s); }
+ function getSteps(){ return QuoteSchema.steps(); }
+ function currentFields(){ return QuoteSchema.fieldsFor(values).filter(f=>f.step===getSteps()[currentStep].id); }
+ function setValue(key,val){ values[key]=val; dirty=true; scheduleAutosave(); render(); }
+ function scheduleAutosave(){ clearTimeout(autosaveTimer); autosaveTimer=setTimeout(()=>saveDraft(true),1200); }
+ function inputHtml(f){
+  const v=values[f.key]??(f.type==='multiselect'?[]:''); const req=f.required?'required':'';
+  if(f.type==='textarea') return `<textarea name="${esc(f.key)}" ${req} placeholder="${esc(f.placeholder||'')}">${esc(v)}</textarea>`;
+  if(f.type==='select') return `<select name="${esc(f.key)}" ${req}><option value="">Select...</option>${(f.options||[]).map(o=>`<option value="${esc(o.value)}" ${String(v)===String(o.value)?'selected':''}>${esc(o.label)}</option>`).join('')}</select>`;
+  if(f.type==='multiselect') return `<div class="checks">${(f.options||[]).map(o=>{const checked=(Array.isArray(v)&&v.includes(o.value))?'checked':''; return `<label class="check"><input type="checkbox" name="${esc(f.key)}" value="${esc(o.value)}" ${checked}> ${esc(o.label)}</label>`;}).join('')}</div>`;
+  return `<input name="${esc(f.key)}" type="${f.type==='email'?'email':'text'}" value="${esc(v)}" ${req} placeholder="${esc(f.placeholder||'')}">`;
+ }
+ function render(){
+  const steps=getSteps(); const step=steps[currentStep];
+  document.getElementById('stepLabel').textContent=`Step ${currentStep+1} of ${steps.length}: ${step.label}`;
+  document.getElementById('progressBar').style.width=((currentStep+1)/steps.length*100)+'%';
+  document.getElementById('prevBtn').disabled=currentStep===0;
+  document.getElementById('nextBtn').classList.toggle('hidden', currentStep===steps.length-1);
+  document.getElementById('submitBtn').classList.toggle('hidden', currentStep!==steps.length-1);
+  if(step.id==='review'){
+    const all=QuoteSchema.fieldsFor(values);
+    fieldsEl.innerHTML=`<div class="stack">${all.map(f=>`<div class="card"><h3>${esc(f.label)}</h3><div>${esc(Array.isArray(values[f.key])?values[f.key].join(', '):String(values[f.key]??''))||'<span class="muted">Not provided</span>'}</div></div>`).join('')}</div>`;
+  } else {
+    const fs=currentFields();
+    fieldsEl.innerHTML=fs.map(f=>`<div class="field" data-key="${esc(f.key)}"><label>${esc(f.label)}${f.required?' *':''}</label>${inputHtml(f)}<div class="field-err" id="err-${esc(f.key)}"></div></div>`).join('');
+    fieldsEl.querySelectorAll('input,textarea,select').forEach(el=>{
+      if(el.type==='checkbox'){ el.addEventListener('change',()=>{ const group=[...fieldsEl.querySelectorAll(`input[name="${el.name}"]:checked`)].map(x=>x.value); setValue(el.name,group); }); }
+      else el.addEventListener('input',()=>setValue(el.name,el.value));
+      if(el.tagName==='SELECT') el.addEventListener('change',()=>setValue(el.name,el.value));
+    });
+  }
+  renderFiles();
+ }
+ function renderFiles(){ document.getElementById('fileList').innerHTML = files.map(f=>`<div class="file-row"><span>${esc(f.originalName||f.file_name||'file')}</span><span class="muted">${Math.round((f.sizeBytes||f.size_bytes||0)/1024)} KB</span></div>`).join('') || '<div class="muted">No files uploaded yet.</div>'; }
+ function collect(){ fieldsEl.querySelectorAll('[name]').forEach(el=>{ if(el.type==='checkbox') return; values[el.name]=el.value; }); fieldsEl.querySelectorAll('.checks').forEach(group=>{ const name=group.querySelector('input')?.name; if(!name) return; values[name]=[...group.querySelectorAll('input:checked')].map(x=>x.value); }); }
+ function validateStep(){
+  collect(); const step=getSteps()[currentStep]; const fs=QuoteSchema.fieldsFor(values).filter(f=>f.step===step.id);
+  let ok=true; fs.forEach(f=>{ const err=document.getElementById('err-'+f.key); if(err) err.textContent=''; const v=values[f.key]; const empty=v==null||v===''||(Array.isArray(v)&&v.length===0);
+    if(f.required && empty){ ok=false; if(err) err.textContent='Required'; }
+    if(!empty && f.type==='email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v))){ ok=false; if(err) err.textContent='Enter a valid email'; }
+    if(!empty && f.key==='existing_website_url' && !/^https?:\/\//i.test(String(v))){ ok=false; if(err) err.textContent='URL must start with http:// or https://'; }
+  }); return ok;
+ }
+ async function saveDraft(silent){
+  collect(); Portal.clearMsg(msg);
+  const payload={ id:requestId||undefined, websiteType:values.website_type, answers:values, formSchemaVersion:'v2-wizard', submit:false, accessToken:accessToken||undefined,
+    fullName:values.full_name, email:values.email, phone:values.phone, company:values.company };
+  try{
+   const r=await Portal.api('/api/portal/requests',{method:'POST',body:JSON.stringify(payload)});
+   requestId=r.request.id; if(r.accessToken){ localStorage.setItem('portal_access_token', r.accessToken); }
+   dirty=false; if(!silent) Portal.setMsg(msg,'Draft saved.',true);
+   if(!silent) history.replaceState({},'',`/portal/requests/new?id=${encodeURIComponent(requestId)}${r.accessToken?`&accessToken=${encodeURIComponent(r.accessToken)}`:''}`);
+   return r;
+  }catch(err){ if(!silent) Portal.setMsg(msg,err.message); return null; }
+ }
+ async function loadExisting(){
+  if(!requestId) return;
+  try{
+   const r=await Portal.api(`/api/portal/requests?id=${encodeURIComponent(requestId)}${accessToken?`&accessToken=${encodeURIComponent(accessToken)}`:''}`);
+   const req=r.request; values={...values, ...(req.answers||{}), website_type:req.websiteType||req.website_type||values.website_type}; files=r.files||[];
+  }catch(err){ Portal.setMsg(msg, err.message); }
+ }
+ document.getElementById('prevBtn').onclick=()=>{ if(currentStep>0){ currentStep--; render(); } };
+ document.getElementById('nextBtn').onclick=()=>{ if(validateStep()) { currentStep++; render(); } };
+ document.getElementById('saveBtn').onclick=()=>saveDraft(false);
+ document.getElementById('uploadBtn').onclick=async()=>{
+  if(!requestId){ const saved=await saveDraft(true); if(!saved){ Portal.setMsg(msg,'Save draft before uploading files.'); return; } }
+  const input=document.getElementById('fileInput'); if(!input.files.length) return;
+  for(const file of input.files){
+   if(file.size>5*1024*1024){ Portal.setMsg(msg,`${file.name} is over 5MB.`); continue; }
+   const dataUrl=await new Promise((resolve,reject)=>{ const fr=new FileReader(); fr.onload=()=>resolve(fr.result); fr.onerror=reject; fr.readAsDataURL(file); });
+   try{
+    const r=await Portal.api('/api/portal/upload',{method:'POST',body:JSON.stringify({requestId, fieldKey:'attachments', name:file.name, dataUrl, accessToken:accessToken||localStorage.getItem('portal_access_token')||undefined})});
+    files.unshift(r.file); renderFiles();
+   }catch(err){ Portal.setMsg(msg,err.message); }
+  }
+  input.value='';
+ };
+ form.addEventListener('submit', async e=>{
+  e.preventDefault(); collect(); const v=QuoteSchema.validate(values,{requireContact:true});
+  if(!v.valid){ Portal.setMsg(msg,'Please complete required fields before submitting.'); currentStep=0; render(); v.errors && Object.entries(v.errors).forEach(([k,val])=>{ const el=document.getElementById('err-'+k); if(el) el.textContent=val; }); return; }
+  const payload={ id:requestId||undefined, websiteType:values.website_type, answers:values, formSchemaVersion:'v2-wizard', submit:true, accessToken:accessToken||localStorage.getItem('portal_access_token')||undefined,
+    fullName:values.full_name, email:values.email, phone:values.phone, company:values.company };
+  try{
+   const r=await Portal.api('/api/portal/requests',{method:'POST',body:JSON.stringify(payload)});
+   localStorage.removeItem('portal_access_token');
+   if(r.requiresAccountAccess){ location.href='/portal/verify?token='+(r.accessToken||'')+'&next='+encodeURIComponent('/portal/request?id='+r.request.id); }
+   else location.href='/portal/request?id='+encodeURIComponent(r.request.id);
+  }catch(err){ Portal.setMsg(msg, err.message + (err.data?.fields? ' Check highlighted fields.' : '')); }
+ });
+ await loadExisting(); render();
+})();
 </script></body></html>

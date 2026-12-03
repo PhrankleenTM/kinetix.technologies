@@ -10,11 +10,11 @@ test("portal authz helpers exist", () => {
 });
 
 test("admin requests use requireAdmin", () => {
-  const src = fs.readFileSync(new URL("../api/portal/admin/requests.js", import.meta.url), "utf8");
+  const src = fs.readFileSync(new URL("../api/_lib/portal-routes/admin/requests.js", import.meta.url), "utf8");
   assert.match(src, /requireAdmin/);
 });
 
 test("request owner checks present", () => {
-  const src = fs.readFileSync(new URL("../api/portal/requests.js", import.meta.url), "utf8");
+  const src = fs.readFileSync(new URL("../api/_lib/portal-routes/requests.js", import.meta.url), "utf8");
   assert.match(src, /assertOwner/);
 });

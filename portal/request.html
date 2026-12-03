@@ -1,11 +1,50 @@
-﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Request | Kinetix Portal</title><link rel="stylesheet" href="/portal/assets/css/portal.css"></head>
-<body><div class="portal-shell"><nav class="portal-nav"><a class="portal-brand" href="/portal/dashboard">Kinetix Portal</a><div class="portal-nav-links"><a class="btn" href="/portal/dashboard">Dashboard</a></div></nav>
-<section class="panel"><h2 id="title">Request</h2><div id="meta" class="muted"></div><div id="msg" class="msg hidden"></div><div id="answers" class="stack" style="margin-top:16px"></div></section>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Request | Kinetix Portal</title><link rel="stylesheet" href="/portal/assets/css/portal.css"></head>
+<body><div class="portal-shell"><nav class="portal-nav"><a class="portal-brand" href="/portal/dashboard">Kinetix Portal</a><div class="portal-nav-links"><a class="btn" href="/portal/dashboard">Dashboard</a><a class="btn" id="editBtn" href="#">Edit draft</a></div></nav>
+<section class="panel"><h2 id="title">Request</h2><div id="meta" class="muted"></div><div id="msg" class="msg hidden"></div></section>
+<section class="panel" id="quotePanel"><h3>Quote</h3><div id="quotes" class="stack"><div class="muted">Loading quote...</div></div></section>
+<section class="panel"><h3>Details</h3><div id="answers" class="stack"></div></section>
+<section class="panel"><h3>Files</h3><div id="files" class="stack"></div></section>
 </div><script src="/portal/assets/js/portal.js"></script><script>
-(async()=>{const user=await Portal.requireAuth(); if(!user) return; const id=Portal.param('id'); if(!id){location.href='/portal/dashboard';return;}
- try{const r=await Portal.api('/api/portal/requests?id='+encodeURIComponent(id)); const req=r.request;
-  document.getElementById('title').textContent=req.referenceCode+' - '+req.websiteType;
-  document.getElementById('meta').innerHTML=`<span class="badge">${Portal.esc(req.status)}</span> · Updated ${Portal.esc(Portal.fmtDate(req.updatedAt))}`;
-  document.getElementById('answers').innerHTML=(req.answers||[]).map(a=>`<div class="card"><h3>${Portal.esc(a.label||a.fieldKey)}</h3><div>${Portal.esc(Array.isArray(a.value)?a.value.join(', '):String(a.value??''))}</div></div>`).join('')||'<div class="muted">No answers yet.</div>';
- }catch(err){Portal.setMsg(document.getElementById('msg'), err.message);} })();
+(async()=>{
+ const id=Portal.param('id'); const accessToken=Portal.param('accessToken')||localStorage.getItem('portal_access_token')||'';
+ if(!id){location.href='/portal/dashboard';return;}
+ const quoteBox=document.getElementById('quotes');
+ async function loadQuote(){
+  try{
+   const q=await Portal.api('/api/portal/quotes?requestId='+encodeURIComponent(id)+(accessToken?`&accessToken=${encodeURIComponent(accessToken)}`:''));
+   const latest=(q.quotes||[])[0];
+   if(!latest){ quoteBox.innerHTML='<div class="muted">No quote yet. We will notify you when it is ready.</div>'; return; }
+   const items=latest.items||[], msgs=latest.messages||[];
+   const lines=items.map(it=>`<tr><td>${Portal.escape(it.title)}${it.description?`<div class="muted">${Portal.escape(it.description)}</div>`:''}</td><td>${Portal.escape(String(it.quantity))}</td><td>${Portal.money(it.unitPrice,latest.currency)}</td><td>${Portal.money(it.lineTotal,latest.currency)}</td></tr>`).join('');
+   const canRespond=latest.status==='sent';
+   quoteBox.innerHTML=`<div class="card quote-card">
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><strong>Quote v${Portal.escape(String(latest.version))}</strong><div class="muted">${latest.validUntil?'Valid until '+Portal.escape(Portal.fmtDate(latest.validUntil)):'No expiry set'}</div></div><span class="badge">${Portal.escape(Portal.quoteLabel(latest.status))}</span></div>
+    <div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Total</th></tr></thead><tbody>${lines||'<tr><td colspan="4" class="muted">No line items.</td></tr>'}</tbody></table></div>
+    <div class="stack" style="margin-top:12px"><div class="row" style="justify-content:space-between"><span>Subtotal</span><strong>${Portal.money(latest.subtotal,latest.currency)}</strong></div>${latest.discountAmount?`<div class="row" style="justify-content:space-between"><span>${Portal.escape(latest.discountLabel||'Discount')}</span><strong>-${Portal.money(latest.discountAmount,latest.currency)}</strong></div>`:''}<div class="row" style="justify-content:space-between"><span>Total</span><strong>${Portal.money(latest.total,latest.currency)}</strong></div></div>
+    ${latest.terms?`<div class="card" style="margin-top:12px"><h3>Terms</h3><div style="white-space:pre-wrap">${Portal.escape(latest.terms)}</div></div>`:''}
+    ${msgs.length?`<div class="stack" style="margin-top:12px"><h4>Messages</h4>${msgs.map(m=>`<div class="card"><h3>${Portal.escape(m.authorName||'Kinetix')} · ${Portal.escape(Portal.fmtDate(m.createdAt))}</h3><div style="white-space:pre-wrap">${Portal.escape(m.body)}</div></div>`).join('')}</div>`:''}
+    ${canRespond?`<div class="field" style="margin-top:12px"><label>Message to Kinetix</label><textarea id="quoteMsg" placeholder="Ask a question or describe the changes you need"></textarea></div><div class="row"><button class="btn primary" id="acceptQuote">Accept quote</button><button class="btn" id="requestChanges">Request changes</button><button class="btn danger" id="declineQuote">Decline</button></div>`:''}
+   </div>`;
+   if(canRespond){
+    const act=async(payload)=>{try{await Portal.api('/api/portal/quotes',{method:'POST',body:JSON.stringify({...payload,quoteId:latest.id,accessToken})});Portal.setMsg(document.getElementById('msg'),'Quote updated.',true);await loadQuote();}catch(e){Portal.setMsg(document.getElementById('msg'),e.message);}};
+    document.getElementById('acceptQuote').onclick=()=>{if(confirm('Accept this quote?'))act({action:'accept'});};
+    document.getElementById('declineQuote').onclick=()=>{const reason=prompt('Reason for declining (optional):')||'';if(confirm('Decline this quote?'))act({action:'decline',reason});};
+    document.getElementById('requestChanges').onclick=()=>{const message=(document.getElementById('quoteMsg').value||'').trim();if(!message){Portal.setMsg(document.getElementById('msg'),'Tell us what you would like changed.');return;}act({action:'request_changes',message});};
+   }
+  }catch(err){ if(err.status===401){quoteBox.innerHTML=`<div class="muted">Sign in or open your secure email link to view this quote. <a href="/portal/login?next=${encodeURIComponent(location.pathname+location.search)}">Sign in</a></div>`;} else quoteBox.innerHTML=`<div class="muted">${Portal.escape(err.message)}</div>`; }
+ }
+ try{
+  const r=await Portal.api('/api/portal/requests?id='+encodeURIComponent(id)+(accessToken?`&accessToken=${encodeURIComponent(accessToken)}`:''));
+  const req=r.request;
+  document.getElementById('title').textContent=req.referenceCode+' - '+Portal.escape(req.websiteType);
+  document.getElementById('meta').innerHTML=`<span class="badge">${Portal.escape(req.statusLabel||Portal.statusLabel(req.status))}</span> <span class="muted">Updated ${Portal.escape(Portal.fmtDate(req.updatedAt))}</span>`;
+  document.getElementById('editBtn').href='/portal/requests/new?id='+encodeURIComponent(req.id)+(accessToken?`&accessToken=${encodeURIComponent(accessToken)}`:'');
+  if(req.status!=='draft') document.getElementById('editBtn').classList.add('hidden');
+  const answers=req.answers||{};
+  const entries = Array.isArray(answers) ? answers.map(a=>[a.label||a.fieldKey, Array.isArray(a.value)?a.value.join(', '):a.value]) : Object.entries(answers).map(([k,v])=>[k.replace(/_/g,' '), Array.isArray(v)?v.join(', '):v]);
+  document.getElementById('answers').innerHTML=entries.map(([k,v])=>`<div class="card"><h3>${Portal.escape(k)}</h3><div>${Portal.escape(String(v??''))||'<span class="muted">Not provided</span>'}</div></div>`).join('')||'<div class="muted">No answers yet.</div>';
+  document.getElementById('files').innerHTML=(r.files||[]).map(f=>`<div class="file-row"><span>${Portal.escape(f.originalName||f.file_name||'file')}</span><a class="btn" href="/api/portal/media?fileId=${encodeURIComponent(f.id)}" target="_blank" rel="noopener">Download</a></div>`).join('')||'<div class="muted">No files.</div>';
+  await loadQuote();
+ }catch(err){ Portal.setMsg(document.getElementById('msg'), err.message); }
+})();
 </script></body></html>

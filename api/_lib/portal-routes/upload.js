@@ -9,13 +9,20 @@ module.exports = async function handler(req, res) {
     if (req.method !== "POST") return auth.sendJson(res, 405, { error: "Method not allowed" });
     auth.assertSameOrigin(req);
     await portal.ensureSeedAdmin();
-    const user = await auth.requireVerifiedUser(req);
     auth.checkRateLimit(req, "portal-upload", 20, 15 * 60 * 1000);
     const body = await auth.parseJson(req, 8 * 1024 * 1024);
     const requestId = auth.assertUuid(body.requestId, "request id");
     const request = await db.query("SELECT id, client_id, status FROM portal_quote_requests WHERE id=$1", [requestId]);
     const row = request.rows[0];
     if (!row) return auth.sendJson(res, 404, { error: "Request not found" });
+    let user = await auth.getAuth(req);
+    if (!user) {
+      const uid = await portal.getTokenUser("request_access", body.accessToken || "");
+      if (!uid) return auth.sendJson(res, 401, { error: "Authentication required" });
+      user = await portal.getUserById(uid);
+    }
+    if (!user) return auth.sendJson(res, 401, { error: "Authentication required" });
+    if (!user.email_verified_at && user.role !== "admin") return auth.sendJson(res, 403, { error: "Verify your email before uploading", code: "EMAIL_NOT_VERIFIED" });
     auth.assertOwner(user, row.client_id);
     if (row.status !== "draft" && user.role !== "admin") return auth.sendJson(res, 409, { error: "Only draft requests accept new files" });
     const match = typeof body.dataUrl === "string" ? body.dataUrl.match(/^data:([a-z0-9./+\-]+);base64,([A-Za-z0-9+/=]+)$/i) : null;

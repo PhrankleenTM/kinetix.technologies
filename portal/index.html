@@ -1,10 +1,59 @@
-﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kinetix Portal</title><link rel="stylesheet" href="/portal/assets/css/portal.css"></head>
-<body><div class="portal-shell">
-  <nav class="portal-nav"><a class="portal-brand" href="/">Kinetix Portal</a><div class="portal-nav-links" id="nav"></div></nav>
-  <section class="hero"><h1>Client Portal</h1><p>Request a quote, track your project, and manage support tickets in one place.</p><div class="row" style="margin-top:18px"><a class="btn primary" href="/portal/signup">Create account</a><a class="btn" href="/portal/login">Sign in</a></div></section>
-  <div class="grid cards">
-    <div class="card"><h3>Quotation intake</h3><div class="muted">Structured project requests so we can price accurately.</div></div>
-    <div class="card"><h3>Project tracking</h3><div class="muted">See request, quote, and project status in one dashboard.</div></div>
-    <div class="card"><h3>Ticket support</h3><div class="muted">Raise and track project changes after onboarding.</div></div>
-  </div>
-</div><script src="/portal/assets/js/portal.js"></script><script>(async()=>{const s=await Portal.status(); const nav=document.getElementById('nav'); nav.innerHTML=s.authenticated?'<a class="btn primary" href="/portal/dashboard">Dashboard</a>':'<a class="btn" href="/portal/login">Client Login</a>'; if(s.authenticated) location.href='/portal/dashboard';})();</script></body></html>
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kinetix Portal</title>
+    <link rel="stylesheet" href="/portal/assets/css/portal.css" />
+  </head>
+  <body>
+    <div class="portal-shell">
+      <nav class="portal-nav">
+        <a class="portal-brand" href="/">Kinetix Portal</a>
+        <div class="portal-nav-links" id="nav"></div>
+      </nav>
+      <section class="hero">
+        <h1>Client Portal</h1>
+        <p>
+          Request a quote, track your project, and manage support tickets in one
+          place.
+        </p>
+        <div class="row" style="margin-top: 18px">
+          <a class="btn primary" href="/portal/signup">Create account</a
+          ><a class="btn" href="/portal/login">Sign in</a>
+        </div>
+      </section>
+      <div class="grid cards">
+        <div class="card">
+          <h3>Quotation intake</h3>
+          <div class="muted">
+            Structured project requests so we can price accurately.
+          </div>
+        </div>
+        <div class="card">
+          <h3>Project tracking</h3>
+          <div class="muted">
+            See request, quote, and project status in one dashboard.
+          </div>
+        </div>
+        <div class="card">
+          <h3>Ticket support</h3>
+          <div class="muted">
+            Raise and track project changes after onboarding.
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="/portal/assets/js/portal.js"></script>
+    <script>
+      (async () => {
+        const s = await Portal.status();
+        const nav = document.getElementById("nav");
+        nav.innerHTML = s.authenticated
+          ? '<a class="btn primary" href="/portal/dashboard">Dashboard</a>'
+          : '<a class="btn" href="/portal/login">Client Login</a>';
+        if (s.authenticated) location.href = "/portal/dashboard";
+      })();
+    </script>
+  </body>
+</html>

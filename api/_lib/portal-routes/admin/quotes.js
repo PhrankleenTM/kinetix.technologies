@@ -42,10 +42,12 @@ module.exports = async function handler(req,res){
         const reqRow = await portal.getRequestById(requestId);
         if(!reqRow) return auth.sendJson(res,404,{error:"Request not found"});
         const version = await portal.nextQuoteVersion(requestId);
-        const items = normItems(body.items);
-        if(!items.length) return auth.sendJson(res,400,{error:"At least one line item is required"});
-        const subtotal = items.reduce((s,i)=>s+i.lineTotal,0);
-        const discountAmount = Math.max(0, Number(body.discountAmount||0));
+        const rawItems = normItems(body.items);
+        const amount = Math.max(0, Number(String(body.amount ?? body.subtotal ?? '').replace(/,/g,'')) || rawItems.reduce((s,i)=>s+i.lineTotal,0));
+        if(!amount) return auth.sendJson(res,400,{error:"Enter a price"});
+        const items = rawItems.length ? rawItems : [{title:'Project quote',description:null,quantity:1,unitPrice:amount,lineTotal:amount,sortOrder:0}];
+        const subtotal = rawItems.length ? rawItems.reduce((s,i)=>s+i.lineTotal,0) : amount;
+        const discountAmount = Math.max(0, Number(String(body.discountAmount ?? 0).replace(/,/g,'')) || 0);
         const total = Math.max(0, Math.round((subtotal-discountAmount)*100)/100);
         const q = await db.query(`INSERT INTO portal_quotes(request_id,version,status,currency,subtotal,discount_label,discount_amount,total,terms,valid_until) VALUES($1,$2,'draft',$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
           [requestId, version, auth.clean(body.currency||'NGN',8), subtotal, auth.clean(body.discountLabel,120)||null, discountAmount, total, auth.clean(body.terms,8000)||null, validDate(body.validUntil)]);
@@ -69,10 +71,12 @@ module.exports = async function handler(req,res){
 
       if(action === "update"){
         if(quote.status !== "draft") return auth.sendJson(res,409,{error:"Only draft quotes can be edited"});
-        const items = normItems(body.items);
-        if(!items.length) return auth.sendJson(res,400,{error:"At least one line item is required"});
-        const subtotal = items.reduce((s,i)=>s+i.lineTotal,0);
-        const discountAmount = Math.max(0, Number(body.discountAmount||0));
+        const rawItems = normItems(body.items);
+        const amount = Math.max(0, Number(String(body.amount ?? body.subtotal ?? '').replace(/,/g,'')) || rawItems.reduce((s,i)=>s+i.lineTotal,0));
+        if(!amount) return auth.sendJson(res,400,{error:"Enter a price"});
+        const items = rawItems.length ? rawItems : [{title:'Project quote',description:null,quantity:1,unitPrice:amount,lineTotal:amount,sortOrder:0}];
+        const subtotal = rawItems.length ? rawItems.reduce((s,i)=>s+i.lineTotal,0) : amount;
+        const discountAmount = Math.max(0, Number(String(body.discountAmount ?? 0).replace(/,/g,'')) || 0);
         const total = Math.max(0, Math.round((subtotal-discountAmount)*100)/100);
         await db.query(`UPDATE portal_quotes SET currency=$2, subtotal=$3, discount_label=$4, discount_amount=$5, total=$6, terms=$7, valid_until=$8, updated_at=now() WHERE id=$1`,
           [quoteId, auth.clean(body.currency||'NGN',8), subtotal, auth.clean(body.discountLabel,120)||null, discountAmount, total, auth.clean(body.terms,8000)||null, validDate(body.validUntil)]);

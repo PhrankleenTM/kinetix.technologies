@@ -13,12 +13,13 @@ module.exports = async function handler(req, res) {
       const user = await portal.getUserByEmail(email);
       if (user && user.is_active) {
         const token = await portal.createToken(user.id, "reset", 2);
-        const base = process.env.PORTAL_BASE_URL || (req.headers.origin || "");
-        const resetUrl = `${base}/portal/reset-password?token=${encodeURIComponent(token)}`;
+        let resetUrl;
         try {
-          const mail = require("../../mail");
-          if (mail.configured()) await mail.sendMail({ subject: "Reset your Kinetix Portal password", text: `Reset your password: ${resetUrl}\n\nThis link expires in 2 hours.` });
-        } catch {}
+          const pm = require("../../portal-mail");
+          resetUrl = await pm.sendResetEmail(user, token);
+        } catch (e) {
+          console.error("[portal] reset email failed", e && (e.code || e.message));
+        }
         await auth.audit("user", user.id, "password_reset_requested", user.id, {});
         if (process.env.NODE_ENV !== "production") return auth.sendJson(res, 200, { ok: true, resetUrl });
       }

@@ -23,15 +23,15 @@ img{max-width:100%;height:auto}
 .hero::after{content:"";position:absolute;inset:auto -20% -60% auto;width:320px;height:320px;background:radial-gradient(circle,rgba(244,244,245,.12),transparent 68%);pointer-events:none}
 .hero h1{margin:0 0 10px;font-size:clamp(2rem,4.8vw,3.5rem);letter-spacing:-.045em;line-height:1.02;font-weight:500}.hero p{margin:0;color:var(--p-muted);max-width:720px;font-size:1.02rem}
 .grid{display:grid;gap:16px}.grid.cards{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:20px 0}
-.card{padding:22px}.card h3{margin:0 0 8px;font-size:.82rem;color:var(--p-muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;font-weight:500}.card .value{font-size:2rem;font-weight:600;letter-spacing:-.03em;line-height:1}
+.card{padding:22px}.card h3{margin:0 0 8px;font-size:.82rem;color:var(--p-muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;font-weight:500}.card .value{font-size:2rem;font-weight:600;letter-spacing:-.03em;line-height:1}.card .row{row-gap:16px}.card .field+.field,.card .field+.row,.card .row+.field,.card .row+.row,.card .stack+.field,.card .field+.stack{margin-top:16px}
 .panel{padding:clamp(20px,3vw,28px);margin-bottom:18px}.panel h2{margin:0 0 14px;font-size:1.3rem;letter-spacing:-.03em;font-weight:500}
 .panel h3,.panel h4{letter-spacing:-.02em}
-.form,.form-grid{display:grid;gap:16px;max-width:720px}.field{display:grid;gap:7px;min-width:0}.field label{font-size:.78rem;color:var(--p-muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+.form,.form-grid{display:grid;gap:16px;max-width:720px}.field{display:grid;gap:10px;min-width:0}.field label{font-size:.78rem;color:var(--p-muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;line-height:1.2}
 .field input,.field select,.field textarea,input[type="file"]{width:100%;max-width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--p-line-strong);background:rgba(255,255,255,.025);color:var(--p-text);font:inherit;transition:border-color .2s,background .2s}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:rgba(244,244,245,.55);background:rgba(255,255,255,.05)}
 .field input::placeholder,.field textarea::placeholder{color:#71717a}
 .field select option{background:#27272a;color:#f4f4f5}
-.field textarea{min-height:120px;resize:vertical}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.field textarea{min-height:120px;resize:vertical}.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
 .muted{color:var(--p-muted)} .msg{padding:12px 14px;border-radius:14px;font-size:.92rem;border:1px solid transparent}.msg.err{background:rgba(248,113,113,.1);color:#fca5a5;border-color:rgba(248,113,113,.2)} .msg.ok{background:rgba(74,222,128,.1);color:#86efac;border-color:rgba(74,222,128,.2)}
 .table{width:100%;border-collapse:collapse;min-width:560px}.table th,.table td{padding:13px 10px;border-bottom:1px solid var(--p-line);text-align:left;vertical-align:top;font-size:.92rem}
 .table th{color:var(--p-muted);font-weight:500;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}

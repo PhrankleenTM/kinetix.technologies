@@ -23,8 +23,14 @@
         <div class="brand">KIN8IX <span>CMS</span></div>
         <h1>Welcome back.</h1>
         <p class="muted">Sign in to manage your site.</p>
-        <label for="password">Admin password</label>
+<label for="password">Admin password</label>
         <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Admin password" />
+        <span class="eye-toggle" onclick="togglePassword('password')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </span>
         <button class="btn btn-primary" type="submit">Sign in</button>
         <p class="error" id="login-error"></p>
       </form>

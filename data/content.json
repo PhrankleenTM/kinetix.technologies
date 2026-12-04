@@ -1276,6 +1276,7 @@
       "client": "Multi-branch medical practice",
       "service": "Clinic Management System",
       "year": "2025",
+      "image": "/assets/img/hero/workspace.jpg",
       "blocks": [
         {
           "eyebrow": "Overview",
@@ -1329,6 +1330,7 @@
       "client": "Distribution company",
       "service": "Inventory & ERP Modules",
       "year": "2026",
+      "image": "/assets/img/hero/screens.jpg",
       "blocks": [
         {
           "eyebrow": "Overview",
@@ -1382,6 +1384,7 @@
       "client": "B2B brand",
       "service": "E-commerce Platform",
       "year": "2026",
+      "image": "/assets/img/hero/code.jpg",
       "blocks": [
         {
           "eyebrow": "Overview",
@@ -1436,6 +1439,7 @@
       "client": "Growing services team",
       "service": "CRM & Business Tools",
       "year": "2026",
+      "image": "/assets/img/hero/team.jpg",
       "blocks": [
         {
           "eyebrow": "Overview",

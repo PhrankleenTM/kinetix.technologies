@@ -24,7 +24,7 @@
     if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#1C2B5A' : '#F7F2EA');
     if (persist) { try { localStorage.setItem(THEME_KEY, theme); } catch (e) {} }
     const next = theme === 'dark' ? 'Light mode' : 'Dark mode';
-    $('.theme-toggle').forEach(btn => {
+    $$('.theme-toggle').forEach(btn => {
       const label = 'Switch to ' + next.toLowerCase();
       btn.setAttribute('aria-label', label);
       btn.setAttribute('title', label);
@@ -100,12 +100,15 @@
 
   // reveal on scroll
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
-  const bindReveals = () => $$('.rv:not(.in), .step:not(.in)').forEach(el => {
+  const bindReveals = () => $('.rv:not(.in), .step:not(.in)').forEach(el => {
+    if(!('IntersectionObserver' in window)){ el.classList.add('in'); return; }
     const r = el.getBoundingClientRect();
     if (r.top < innerHeight * 0.95) { el.classList.add('in'); return; }
     io.observe(el);
   });
   bindReveals();
+  setTimeout(() => { /* reveal-fallback */ $('.rv:not(.in), .step:not(.in)').forEach(el => el.classList.add('in')); $('.fade').forEach(el => { el.style.opacity='1'; el.style.transform='none'; }); }, 1400);
+  setTimeout(()=>$('.rv:not(.in), .step:not(.in), .fade').forEach(el=>{ el.classList.add('in'); el.style.opacity='1'; el.style.transform='none'; }), 1400);
 
   // count up
   const count = el => {

@@ -513,47 +513,6 @@ html[data-theme="light"] .hero.has-cms-cover {
   z-index: -1;
   pointer-events: none;
 }
-.hero-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 16px 8px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  font-family: var(--mono);
-  font-size: 0.76rem;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  background: rgba(28, 43, 90, 0.42);
-  backdrop-filter: blur(8px);
-  margin-bottom: 24px;
-}
-.pulse-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--text);
-  position: relative;
-  flex: none;
-}
-.pulse-dot::after {
-  content: "";
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  border: 1px solid var(--text);
-  animation: ping 2s ease-out infinite;
-}
-@keyframes ping {
-  0% {
-    transform: scale(0.4);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(1.6);
-    opacity: 0;
-  }
-}
 .hero h1 {
   font-size: clamp(2.7rem, 7.6vw, 6.8rem);
   line-height: 0.97;
@@ -563,6 +522,11 @@ html[data-theme="light"] .hero.has-cms-cover {
 }
 .hero h1 .serif {
   font-family: var(--sans);
+  font-style: normal;
+  font-weight: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  color: inherit;
 }
 .hero.short h1 {
   font-size: clamp(2.6rem, 7vw, 6rem);
@@ -646,15 +610,17 @@ html[data-theme="light"] .hero.has-cms-cover {
   border-radius: 16px;
   background: rgba(30, 30, 34, 0.55);
   backdrop-filter: blur(10px);
+  color: var(--cream);
 }
 .badge b {
   font-size: 1.5rem;
   font-weight: 500;
   letter-spacing: -0.03em;
+  color: var(--cream);
 }
 .badge span {
   font-size: 0.85rem;
-  color: var(--muted);
+  color: rgba(247, 242, 234, 0.78);
 }
 
 /* code showcase */
@@ -675,7 +641,7 @@ html[data-theme="light"] .hero.has-cms-cover {
   gap: 8px;
   padding: 14px 18px;
   border-bottom: 1px solid var(--line);
-  color: var(--muted);
+  color: rgba(247, 242, 234, 0.68);
   font-size: 0.75rem;
 }
 .code-bar i {
@@ -693,14 +659,14 @@ html[data-theme="light"] .hero.has-cms-cover {
 .code pre {
   padding: 22px 24px;
   overflow-x: auto;
-  color: var(--muted);
+  color: rgba(247, 242, 234, 0.78);
   white-space: pre;
 }
 .code .k {
   color: rgba(247,242,234,0.86);
 }
 .code .s {
-  color: var(--text);
+  color: var(--cream);
 }
 .code .c {
   color: rgba(247,242,234,0.62);
@@ -709,7 +675,7 @@ html[data-theme="light"] .hero.has-cms-cover {
   display: inline-block;
   width: 8px;
   height: 1.1em;
-  background: var(--text);
+  background: var(--cream);
   vertical-align: -3px;
   animation: blink 1s steps(1) infinite;
 }
@@ -2019,6 +1985,27 @@ html[data-theme="light"] .hero.has-cms-cover {
   color: var(--bg);
 }
 .socials svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.f-grid > div:first-child > a[aria-label]:not(.logo) {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: 18px 8px 0 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.f-grid > div:first-child > a[aria-label]:not(.logo):hover {
+  background: var(--text);
+  color: var(--bg);
+}
+.f-grid > div:first-child > a[aria-label]:not(.logo) svg {
   width: 18px;
   height: 18px;
   fill: currentColor;

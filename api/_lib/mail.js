@@ -1,6 +1,6 @@
 const nodemailer = require("nodemailer");
 
-const MAIL_TO = process.env.MAIL_TO || "kinetix.technologies.web@gmail.com";
+const MAIL_TO = process.env.MAIL_TO || "hello@kin8ix.com";
 const MAIL_USER = process.env.GMAIL_USER || MAIL_TO;
 let transporter = null;
 
@@ -36,7 +36,7 @@ async function sendMail({ subject, text, replyTo }) {
     throw err;
   }
   await getTransporter().sendMail({
-    from: `"Kinetix Website" <${MAIL_USER}>`,
+    from: `"KIN8IX Website" <${MAIL_USER}>`,
     to: MAIL_TO,
     subject: header(subject),
     text,

@@ -1,6 +1,47 @@
 const Portal = {
+  initTheme() {
+    const key='kin8ix-theme';
+    const get=()=>{ try{ const s=localStorage.getItem(key); if(s==='light'||s==='dark') return s; }catch(e){} return (window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'; };
+    const apply=(v,persist)=>{
+      const t=v==='dark'?'dark':'light';
+      document.documentElement.dataset.theme=t;
+      if(persist){ try{ localStorage.setItem(key,t);}catch(e){} }
+      document.querySelectorAll('.portal-brand img').forEach(img=>{ img.src=t==='dark'?'/assets/img/logo/kin8ix-full-dark.svg':'/assets/img/logo/kin8ix-full-light.svg'; });
+      const b=document.querySelector('.theme-toggle');
+      if(b){ b.textContent=t==='dark'?'Light mode':'Dark mode'; b.setAttribute('aria-pressed', String(t==='dark')); b.setAttribute('aria-label', t==='dark'?'Switch to light mode':'Switch to dark mode'); }
+    };
+    apply(get());
+    try{ const mq=window.matchMedia('(prefers-color-scheme: dark)'); const on=(e)=>{ try{ if(localStorage.getItem(key)) return; }catch(err){} apply(e.matches?'dark':'light'); }; if(mq.addEventListener) mq.addEventListener('change', on); }catch(e){}
+    return {apply,get,key};
+  },
+  initNav() {
+    const theme = Portal.initTheme();
+    const nav = document.querySelector('.portal-nav');
+    const links = nav?.querySelector('.portal-nav-links');
+    if (!nav || !links) return;
+    if(!nav.querySelector('.theme-toggle')){
+      const tbtn=document.createElement('button');
+      tbtn.type='button'; tbtn.className='btn theme-toggle'; tbtn.textContent='Dark mode';
+      tbtn.addEventListener('click', ()=> theme.apply(document.documentElement.dataset.theme==='dark'?'light':'dark', true));
+      links.appendChild(tbtn);
+      theme.apply(document.documentElement.dataset.theme||theme.get());
+    }
+    if (nav.querySelector('.nav-toggle')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn nav-toggle';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Toggle menu');
+    btn.innerHTML = '<span aria-hidden="true">Menu</span>';
+    nav.insertBefore(btn, links);
+    const setOpen = (open) => { links.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Close' : 'Menu'; };
+    btn.addEventListener('click', () => setOpen(!links.classList.contains('open')));
+    links.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+    document.addEventListener('click', (e) => { if (!nav.contains(e.target)) setOpen(false); });
+    window.addEventListener('resize', () => { if (window.innerWidth > 720) setOpen(false); });
+  },
   async api(path, opts = {}) {
-    const res = await fetch(path, { credentials: "include", headers: { "Content-Type": "application/json", ...(opts.headers || {}) }, ...opts });
+    const res = await fetch(path, { credentials: "include", cache: "no-store", headers: { "Content-Type": "application/json", ...(opts.headers || {}) }, ...opts });
     const text = await res.text();
     let data = {};
     try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text || "Request failed" }; }
@@ -69,3 +110,5 @@ const Portal = {
   async requireAdmin() { const u = await this.requireAuth(); if (!u) return null; if (u.role !== "admin") { location.href = "/portal/dashboard"; return null; } return u; },
   escape(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c])); },
 };
+
+document.addEventListener('DOMContentLoaded', () => Portal.initNav());

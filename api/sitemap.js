@@ -1,6 +1,6 @@
 const store = require("./_lib/store");
 
-const DEFAULT_SITE_URL = "https://kinetixtechnologies.vercel.app";
+const DEFAULT_SITE_URL = "https://kin8ix.com";
 
 function escapeXml(value) {
   return String(value || "")

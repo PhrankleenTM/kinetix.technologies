@@ -23,7 +23,7 @@ module.exports = async function handler(req, res) {
     const verifyUrl = `${base}/portal/verify?token=${encodeURIComponent(token)}`;
     try {
       const mail = require("../../mail");
-      if (mail.configured()) await mail.sendMail({ subject: "Verify your Kinetix Portal account", text: `Verify your email: ${verifyUrl}\n\nThis link expires in 24 hours.` });
+      if (mail.configured()) await mail.sendMail({ subject: "Verify your KIN8IX Portal account", text: `Verify your email: ${verifyUrl}\n\nThis link expires in 24 hours.` });
     } catch {}
     return auth.sendJson(res, 201, { ok: true, user: auth.safeUser(user), verificationRequired: true, verifyUrl: process.env.NODE_ENV === "production" ? undefined : verifyUrl }, { "Set-Cookie": await auth.sessionCookie(user) });
   } catch (err) {

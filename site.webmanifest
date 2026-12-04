@@ -1,6 +1,6 @@
 {
-  "name": "Kinetix Technologies",
-  "short_name": "Kinetix",
+  "name": "KIN8IX",
+  "short_name": "KIN8IX",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -27,8 +27,8 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#18181B",
-  "background_color": "#18181B",
+  "theme_color": "#F7F2EA",
+  "background_color": "#F7F2EA",
   "display": "standalone",
   "start_url": "/"
 }

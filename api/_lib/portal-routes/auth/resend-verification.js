@@ -13,7 +13,7 @@ module.exports = async function handler(req, res) {
     const verifyUrl = `${base}/portal/verify?token=${encodeURIComponent(token)}`;
     try {
       const mail = require("../../mail");
-      if (mail.configured()) await mail.sendMail({ subject: "Verify your Kinetix Portal account", text: `Verify your email: ${verifyUrl}` });
+      if (mail.configured()) await mail.sendMail({ subject: "Verify your KIN8IX Portal account", text: `Verify your email: ${verifyUrl}` });
     } catch {}
     return auth.sendJson(res, 200, { ok: true, verifyUrl: process.env.NODE_ENV === "production" ? undefined : verifyUrl });
   } catch (err) {

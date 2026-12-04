@@ -125,6 +125,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Kinetix CMS running at http://localhost:${PORT}`);
+  console.log(`KIN8IX CMS running at http://localhost:${PORT}`);
   console.log(`Admin panel: http://localhost:${PORT}/admin`);
 });

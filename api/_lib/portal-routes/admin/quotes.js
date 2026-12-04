@@ -60,7 +60,7 @@ module.exports = async function handler(req,res){
           await db.query(`UPDATE portal_quotes SET status='sent', sent_at=now(), updated_at=now() WHERE id=$1`, [quote.id]);
           await db.query(`UPDATE portal_quote_requests SET status='quote_sent', updated_at=now() WHERE id=$1`, [requestId]);
           await portal.recordStatus(requestId, reqRow.status, 'quote_sent', admin.id, `Quote v${version} sent`);
-          const base = process.env.PORTAL_BASE_URL || process.env.PUBLIC_BASE_URL || 'https://kinetixtechnologies.vercel.app';
+          const base = process.env.PORTAL_BASE_URL || process.env.PUBLIC_BASE_URL || 'https://kin8ix.com';
           const accessToken = await portal.createToken(reqRow.client_id, "request_access", 168);
           const link = `${base}/portal/request?id=${requestId}&accessToken=${accessToken}`;
           await portal.notifyUser(reqRow.client_id, 'quote_sent', `Quote ready: ${reqRow.reference_code}`, `Quote v${version} is ready for review.`, link);
@@ -109,7 +109,7 @@ module.exports = async function handler(req,res){
         await db.query(`UPDATE portal_quotes SET status='sent', sent_at=now(), updated_at=now() WHERE id=$1`, [quoteId]);
         await db.query(`UPDATE portal_quote_requests SET status='quote_sent', updated_at=now() WHERE id=$1`, [quote.request_id]);
         await portal.recordStatus(quote.request_id, reqRow.status, 'quote_sent', admin.id, `Quote v${quote.version} sent`);
-        const base = process.env.PORTAL_BASE_URL || process.env.PUBLIC_BASE_URL || 'https://kinetixtechnologies.vercel.app';
+        const base = process.env.PORTAL_BASE_URL || process.env.PUBLIC_BASE_URL || 'https://kin8ix.com';
         const accessToken = await portal.createToken(reqRow.client_id, "request_access", 168);
         const link = `${base}/portal/request?id=${reqRow.id}&accessToken=${accessToken}`;
         await portal.notifyUser(reqRow.client_id, 'quote_sent', `Quote ready: ${reqRow.reference_code}`, `Quote v${quote.version} is ready for review.`, link);

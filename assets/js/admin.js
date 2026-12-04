@@ -171,7 +171,7 @@
       const lead =
         String(project.details || "").trim() ||
         String(project.description || "").trim() ||
-        `A ${project.category || "project"} built by Kinetix Technologies.`;
+        `A ${project.category || "project"} built by KIN8IX Technologies.`;
       const overviewIndex = blocks.findIndex(
         (block) => block && block.eyebrow === "Overview",
       );
@@ -535,7 +535,7 @@
 
   $("#export-btn").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "kinetix-content.json"; a.click();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "kin8ix-content.json"; a.click();
     URL.revokeObjectURL(a.href);
   });
 

@@ -1,35 +1,39 @@
-/* Kinetix site behaviour */
+/* KIN8IX site behaviour */
 (() => {
   const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
   let cms = (window.__CMS__ && window.__CMS__.content) || {};
   let ui = cms.ui || {};
-  let siteEmail = (cms.settings || {}).email || 'kinetix.technologies.web@gmail.com';
+  let siteEmail = (cms.settings || {}).email || 'hello@kin8ix.com';
   document.addEventListener('cms:ready', e => {
     cms = (e.detail && e.detail.content) || cms;
     ui = cms.ui || {};
-    siteEmail = (cms.settings || {}).email || 'kinetix.technologies.web@gmail.com';
+    siteEmail = (cms.settings || {}).email || 'hello@kin8ix.com';
   });
 
-  const THEME_KEY = 'kinetix-theme';
+  const THEME_KEY = 'kin8ix-theme';
   const themeMeta = $('meta[name="theme-color"]');
   const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>';
   const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>';
+  const getPreferredTheme = () => {
+    try { const s = localStorage.getItem(THEME_KEY); if (s === 'light' || s === 'dark') return s; } catch (e) {}
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  };
   const applyTheme = (value, persist) => {
-    const theme = value === 'light' ? 'light' : 'dark';
+    const theme = value === 'dark' ? 'dark' : 'light';
     document.documentElement.dataset.theme = theme;
-    if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f4f4f5' : '#18181b');
+    if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#1C2B5A' : '#F7F2EA');
     if (persist) { try { localStorage.setItem(THEME_KEY, theme); } catch (e) {} }
-    const next = theme === 'light' ? 'Dark mode' : 'Light mode';
-    $$('.theme-toggle').forEach(btn => {
+    const next = theme === 'dark' ? 'Light mode' : 'Dark mode';
+    $('.theme-toggle').forEach(btn => {
       const label = 'Switch to ' + next.toLowerCase();
       btn.setAttribute('aria-label', label);
       btn.setAttribute('title', label);
-      btn.setAttribute('aria-pressed', String(theme === 'light'));
+      btn.setAttribute('aria-pressed', String(theme === 'dark'));
       const icon = $('.theme-icon', btn);
-      if (icon) icon.innerHTML = theme === 'light' ? MOON : SUN;
+      if (icon) icon.innerHTML = theme === 'dark' ? SUN : MOON;
     });
   };
-  const toggleTheme = () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light', true);
+  const toggleTheme = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
   const makeThemeButton = () => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -38,10 +42,8 @@
     btn.addEventListener('click', toggleTheme);
     return btn;
   };
-  let storedTheme = null;
-  try { storedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
-  const initialTheme = storedTheme || document.documentElement.dataset.theme || 'light';
-  document.documentElement.dataset.theme = initialTheme === 'light' ? 'light' : 'dark';
+  const initialTheme = getPreferredTheme();
+  document.documentElement.dataset.theme = initialTheme;
   const navIn = $('.nav-in');
   if (navIn && !$('.desktop-theme')) {
     const btn = makeThemeButton();
@@ -49,6 +51,7 @@
     if (burger) navIn.insertBefore(btn, burger); else navIn.appendChild(btn);
   }
   applyTheme(initialTheme);
+  try { const mq = window.matchMedia('(prefers-color-scheme: dark)'); const onChange = (e) => { try { if (localStorage.getItem(THEME_KEY)) return; } catch (err) {} applyTheme(e.matches ? 'dark' : 'light'); }; if (mq.addEventListener) mq.addEventListener('change', onChange); } catch (e) {}
 
   // nav state
   const nav = $('.nav');

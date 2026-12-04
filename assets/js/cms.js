@@ -414,7 +414,7 @@
           const item = findBySlug("caseStudies", caseSlug);
           if (item) {
             seo = {
-              title: `${item.title} | Case Study | ${(C.settings || {}).siteName || "Kinetix Technologies"}`,
+              title: `${item.title} | Case Study | ${(C.settings || {}).siteName || "KIN8IX Technologies"}`,
               description: item.sub || "",
             };
           }
@@ -439,7 +439,7 @@
           qa(".logo").forEach((a) => {
             const svg = q("svg", a);
             if (svg)
-              svg.outerHTML = `<img src="${esc(src)}" alt="${esc((C.settings || {}).siteName || "Kinetix")}">`;
+              svg.outerHTML = `<img src="${esc(src)}" alt="${esc((C.settings || {}).siteName || "KIN8IX")}">`;
           });
       }
       if (name === "companyFooter") {
@@ -692,6 +692,6 @@
   document.dispatchEvent(new CustomEvent("cms:ready", { detail: C }));
   }
 
-  window.KinetixCMS = { init };
+  window.Kin8ixCMS = { init };
   if (window.__CMS__) init(window.__CMS__);
 })();

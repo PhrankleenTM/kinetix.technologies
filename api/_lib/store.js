@@ -210,7 +210,7 @@ function syncCaseStudies(content) {
     const lead =
       String(project.details || "").trim() ||
       String(project.description || "").trim() ||
-      `A ${project.category || "project"} built by Kinetix Technologies.`;
+      `A ${project.category || "project"} built by KIN8IX.`;
     const overviewIndex = blocks.findIndex((block) => block && block.eyebrow === "Overview");
     if (overviewIndex >= 0) blocks[overviewIndex] = { eyebrow: "Overview", lead };
     else blocks.unshift({ eyebrow: "Overview", lead });
@@ -445,7 +445,7 @@ async function sessionSecret() {
   return (
     admin.sessionKey ||
     process.env.CMS_SECRET ||
-    "kinetix-cms-secret"
+    "kin8ix-cms-secret"
   );
 }
 

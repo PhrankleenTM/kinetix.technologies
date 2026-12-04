@@ -1,5 +1,5 @@
 (() => {
-  const DEFAULT_SITE_URL = "https://kinetixtechnologies.vercel.app";
+  const DEFAULT_SITE_URL = "https://kin8ix.com";
   const LOCALE = "en-NG";
 
   function pageKey() {
@@ -57,7 +57,7 @@
   }
 
   function labelFromTitle(title, fallback) {
-    return String(title || fallback || "Kinetix").split("|")[0].trim();
+    return String(title || fallback || "KIN8IX").split("|")[0].trim();
   }
 
   function lookup(items, slug, path) {
@@ -70,7 +70,7 @@
   function applySeo(data) {
     const settings = (data && data.settings) || {};
     const siteUrl = String(settings.siteUrl || DEFAULT_SITE_URL).replace(/\/$/, "");
-    const siteName = settings.siteName || "Kinetix Technologies";
+    const siteName = settings.siteName || "KIN8IX Technologies";
     const path = normalizedPath();
     const canonical = siteUrl + (path === "/" ? "/" : path);
     const seoPath = path === "/" ? "index.html" : path.replace(/^\//, "") + ".html";
@@ -228,10 +228,10 @@
       });
     }
 
-    let schema = document.getElementById("kinetix-seo-schema");
+    let schema = document.getElementById("kin8ix-seo-schema");
     if (!schema) {
       schema = document.createElement("script");
-      schema.id = "kinetix-seo-schema";
+      schema.id = "kin8ix-seo-schema";
       schema.type = "application/ld+json";
       document.head.appendChild(schema);
     }
@@ -239,7 +239,7 @@
   }
 
   function loadCmsScript() {
-    if (window.KinetixCMS) return Promise.resolve();
+    if (window.Kin8ixCMS) return Promise.resolve();
     const existing = document.querySelector('script[src="/assets/js/cms.js"]');
     if (existing) {
       return new Promise((resolve, reject) => {
@@ -270,10 +270,10 @@
       const content = data.content || data;
       await loadCmsScript();
       window.__CMS__ = data;
-      window.KinetixCMS.init(data);
+      window.Kin8ixCMS.init(data);
       applySeo(content);
     } catch (e) {
-      console.warn("Kinetix CMS data unavailable", e);
+      console.warn("KIN8IX CMS data unavailable", e);
     }
   }
 

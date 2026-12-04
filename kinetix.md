@@ -1,4 +1,4 @@
-# Kinetix Technologies — Codebase Handoff
+# KIN8IX — Codebase Handoff
 
 ## 0. Read this first
 
@@ -57,7 +57,7 @@
 - Hosted backend: Vercel serverless functions in `api/`, using `@vercel/blob`.
 - The HTML remains static-friendly. Without CMS data, original HTML is still readable; `/assets/js/cms-loader.js` enhances it with editable content.
 - Fonts load from Google Fonts: `Geist` (300–700), `Geist Mono` (400,500), `Instrument Serif` (ital 0,1).
-- Contact form posts to `POST /api/contact`; submissions are saved in Postgres and emailed via Gmail SMTP to `kinetix.technologies.web@gmail.com`.
+- Contact form posts to `POST /api/contact`; submissions are saved in Postgres and emailed via Gmail SMTP to `hello@kin8ix.com`.
 - Newsletter forms post to `POST /api/newsletter`; each signup is saved in Postgres and emailed via Gmail SMTP to the same address.
 - CMS content, admin state, upload metadata, and form submissions use Postgres as source of truth when `DATABASE_URL` is set.
 - Form status/labels are CMS-controlled through `ui`; fallback email is `settings.email`.
@@ -101,7 +101,7 @@
 - `assets/css/admin.css` — admin panel, Projects CMS, and gallery editor styles.
 - `assets/js/admin.js` — Projects-only admin logic; add/edit/remove projects, slugs, details, uploads, gallery, save, backup, password.
 - `assets/js/cms-loader.js` — fetches `/api/bootstrap`, supports `window.__CMS_PAGE__`, dynamically loads `cms.js`, calls `init(data)`, and applies SEO/breadcrumb/JSON-LD metadata.
-- `assets/js/cms.js` — public CMS renderer; generic case-study binding and gallery lightbox; exposes `window.KinetixCMS.init`.
+- `assets/js/cms.js` — public CMS renderer; generic case-study binding and gallery lightbox; exposes `window.KIN8IXCMS.init`.
 - `assets/js/main.js` — theme toggle, nav/menu/reveal/counters/filters/forms/progress/year; updates on `cms:ready`.
 - `index.html`, `services.html`, `work.html`, `about.html`, `insights.html`, `collaborations.html`, `contact.html` — root public pages.
 - `case-studies/project.html` — generic CMS-driven detail page for every project slug, with gallery and lightbox markup.
@@ -121,7 +121,7 @@ Head:
 - Favicon + apple touch icon.
 - Google Fonts preconnect/stylesheet.
 - Stylesheet link.
-- Inline script adds `.js`, sets `data-theme` from `kinetix-theme` (default light), and syncs `theme-color` before CSS paints.
+- Inline script adds `.js`, sets `data-theme` from `kin8ix-theme` (default light), and syncs `theme-color` before CSS paints.
 - `<noscript>` style that forces `.js .rv`, `.w>span`, `.fade` visible.
 - No server-side CMS injection in production.
 
@@ -186,15 +186,15 @@ Animations:
 
 - Computes the binding page key from `location.pathname` unless `window.__CMS_PAGE__` is set.
 - Fetches `/api/bootstrap?page=<pageKey>` with `cache: no-store`.
-- Dynamically loads `/assets/js/cms.js` if `window.KinetixCMS` is absent.
-- Sets `window.__CMS__` and calls `window.KinetixCMS.init(data)`.
+- Dynamically loads `/assets/js/cms.js` if `window.KIN8IXCMS` is absent.
+- Sets `window.__CMS__` and calls `window.KIN8IXCMS.init(data)`.
 - Warns in console if CMS data is unavailable; original HTML remains intact.
 - Applies canonical URLs, robots directives, Open Graph/Twitter metadata, article dates, breadcrumbs, and JSON-LD.
 - JSON-LD graph includes `Organization`, `WebSite`, `WebPage`, `ImageObject`, `BreadcrumbList`, `Article`, and `CreativeWork` where relevant.
 
 ### `assets/js/cms.js`
 
-- Exposes `window.KinetixCMS = { init }`.
+- Exposes `window.KIN8IXCMS = { init }`.
 - Guards against double initialization.
 - Resolves page from `data.page` with normalized `location.pathname` fallback.
 - Reads `window.__CMS_SLUG__` for generic case-study routes.
@@ -215,7 +215,7 @@ Animations:
 
 - `cms`, `ui`, and `siteEmail` are mutable.
 - Listens for `cms:ready` and refreshes CMS-derived strings.
-- Injects the desktop theme button, applies stored theme or light default, persists `kinetix-theme` in `localStorage`, syncs `theme-color`, and updates button icons.
+- Injects the desktop theme button, applies stored theme or light default, persists `kin8ix-theme` in `localStorage`, syncs `theme-color`, and updates button icons.
 - Handles nav scroll state, burger menu, same-origin page fade, reveals, counters, card spotlight, work filters, newsletter/contact form POSTs, reading progress, and footer year.
 
 ### `assets/js/admin.js`
@@ -309,7 +309,7 @@ Animations:
 
 ### Gmail SMTP
 
-- Recipient defaults to `kinetix.technologies.web@gmail.com`; override with `MAIL_TO`.
+- Recipient defaults to `hello@kin8ix.com`; override with `MAIL_TO`.
 - Required Vercel env var: `GMAIL_APP_PASSWORD` — a 16-character Gmail App Password, not the normal Gmail password.
 - `GMAIL_USER` defaults to `MAIL_TO`; set it only when sending from a different Gmail account.
 - Gmail App Passwords require 2-Step Verification on the sending Google account.
@@ -367,7 +367,7 @@ Animations:
 
 - Public URLs contain no `.html`; internal binding/SEO keys still do.
 - Static pages carry canonical and Open Graph metadata; dynamic CMS pages are corrected by `cms-loader.js` after content loads.
-- `settings.siteUrl` is `https://kinetixtechnologies.vercel.app` and drives canonical, social, and sitemap URLs.
+- `settings.siteUrl` is `https://kin8ix.com` and drives canonical, social, and sitemap URLs.
 - In case-studies and articles, asset paths still use `../assets/...`; public links are absolute clean URLs.
 - Every page repeats the inline logo SVG twice. Duplicate `clipPath` IDs are harmless but note if adding SVG defs.
 - CTA headings may contain literal asterisks, e.g. `*performs?*`; check content before changing.
@@ -383,7 +383,7 @@ Animations:
 - Project detail pages use the slug in the path, not a matching HTML filename.
 - Blob store access mode cannot be changed after creation. Use `BLOB_ACCESS` only if auto-detection is undesirable.
 - Production should set `DATABASE_URL`; once set, hosted reads/writes use Postgres instead of Blob/local fallback.
-- Browser `localStorage` is intentionally kept only for `kinetix-theme`; all project records are DB-backed.
+- Browser `localStorage` is intentionally kept only for `kin8ix-theme`; all project records are DB-backed.
 - Do not commit `assets/css/style.css` unless explicitly asked; it had pre-existing formatting-only changes.
 - `npm audit` currently reports high-severity transitive findings after adding `@vercel/blob`; review before production hardening.
 
@@ -434,7 +434,7 @@ Always: update `kinetix.md` → make requested change → validate → report wh
 ### Change theme defaults
 
 - Dark remains the CSS base, but light is the user-facing default via `data-theme="light"` in head scripts and `main.js`.
-- Saved `kinetix-theme` values override the light default; dark remains opt-in.
+- Saved `kin8ix-theme` values override the light default; dark remains opt-in.
 - `main.js` injects `.desktop-theme`; no per-page button markup is needed.
 - Head scripts set `data-theme` before paint so saved themes do not flash.
 - Hero photo uses `--hero-img` per page; `--hero-img-opacity` and `--hero-overlay` keep light/dark readable.
@@ -473,7 +473,7 @@ Smoke-test locally:
 - `/` Selected work rows match the current `work.projects` titles/years/categories and clean case-study links.
 - `/case-studies/mediflow` loads `page=case-studies/project.html` with `__CMS_SLUG__=mediflow`.
 - With no saved theme, `/` loads in light mode; saved `dark` still loads dark.
-- `/` shows a desktop theme button; clicking it toggles `html[data-theme]` and persists `kinetix-theme`.
+- `/` shows a desktop theme button; clicking it toggles `html[data-theme]` and persists `kin8ix-theme`.
 - No `canvas.fx` elements or `fx.js` references remain; hero stock photo, text, marquee, reveals, and page fade still render/animate.
 - Mobile menu has no theme toggle; navbar toggle remains available beside the burger on small screens.
 - `/admin` opens the admin panel.
@@ -560,3 +560,13 @@ Implemented first portal slice on the existing stack (static HTML/CSS/vanilla JS
 - Replace placeholder social URLs with real profiles if provided.
 - Manual browser pass at desktop/mobile widths after CMS edits; no browser test suite exists.
 - Consider multi-admin roles/permissions and ticket attachments as follow-ups.
+- 2026-12-04 portal UI pass: admin quote moved above details; quote editor actions/inputs wrap on mobile (valid-until overflow fix); dashboard cards animated and Quotes-awaiting-response scrolls to same-page My-requests; mobile portal nav uses shared dropdown toggle; WhatsApp counter now also records counter offer via /api/portal/quotes; profile page refetches/saves fresh profile and portal API uses no-store to reduce stale company-field display.
+
+
+## 14. KIN8IX rebrand / palette pass (2026-12-04)
+
+- Replaced site branding with KIN8IX assets from `C:UsersDELLDownloadskin8ix-option1-slope` (logos, favicons, app icons, manifest icons, OG/share image).
+- Marketing headers/footers now use theme-aware KIN8IX logo images; portal/admin nav logos + portal JS theme-aware logo swap updated.
+- Applied Cream/Navy palette foundation across site/admin/portal: light=`#F7F2EA` dominant / `#1C2B5A` secondary, dark=`#1C2B5A` dominant / `#F7F2EA` secondary; theme init respects stored preference then system preference.
+- Updated brand text/default URLs/contacts from Kinetix/old domain to KIN8IX/`https://kin8ix.com`/`hello@kin8ix.com` (including defaults in API/mail/store/sitemap/content). `.vercel/project.json` projectName updated to `kin8ix`.
+- Not browser/DB smoke-tested after this pass.

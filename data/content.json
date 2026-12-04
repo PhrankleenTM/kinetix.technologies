@@ -1,94 +1,94 @@
 {
   "settings": {
-    "siteName": "Kinetix Technologies",
-    "siteUrl": "https://kinetixtechnologies.vercel.app",
-    "logoText": "KINETIX",
-    "logoImage": "/assets/img/logo/kinetix-full-light.svg",
-    "email": "kinetix.technologies.web@gmail.com",
-    "footerBlurb": "Kinetix builds websites, clinic systems and inventory and ERP modules that move businesses forward.",
+    "siteName": "KIN8IX",
+    "siteUrl": "https://kin8ix.com",
+    "logoText": "KIN8IX",
+    "logoImage": "/assets/img/logo/kin8ix-full-light.svg",
+    "email": "hello@kin8ix.com",
+    "footerBlurb": "KIN8IX builds websites, clinic systems and inventory and ERP modules that move businesses forward.",
     "footerTagline": "Built for Momentum.",
-    "themeColor": "#18181B",
+    "themeColor": "#F7F2EA",
     "social": {
       "linkedin": "https://www.linkedin.com",
       "x": "https://www.x.com",
       "github": "https://www.github.com"
     },
     "colors": {
-      "bg": "#18181b",
-      "bg-deep": "#111113",
-      "surface": "#1e1e22",
-      "surface-2": "#27272a",
-      "muted": "#a1a1aa",
-      "text": "#f4f4f5",
-      "accent": "#fafafa",
-      "accent-ink": "#18181b",
+      "bg": "#F7F2EA",
+      "bg-deep": "#EFE7DA",
+      "surface": "#FFFDF9",
+      "surface-2": "#EFE7DA",
+      "muted": "rgba(28,43,90,0.72)",
+      "text": "#1C2B5A",
+      "accent": "#1C2B5A",
+      "accent-ink": "#F7F2EA",
       "line": "rgba(161, 161, 170, 0.16)",
       "line-strong": "rgba(161, 161, 170, 0.34)"
     }
   },
   "seo": {
     "index.html": {
-      "title": "Kinetix Technologies | Websites, Clinic Systems & ERP Modules",
-      "description": "Kinetix Technologies builds fast websites, clinic management systems, e-commerce stores, inventory and ERP modules and CRM tools that move businesses forward."
+      "title": "KIN8IX | Websites, Clinic Systems & ERP Modules",
+      "description": "KIN8IX builds fast websites, clinic management systems, e-commerce stores, inventory and ERP modules and CRM tools that move businesses forward."
     },
     "services.html": {
-      "title": "Services | Kinetix Technologies",
+      "title": "Services | KIN8IX",
       "description": "Website development, e-commerce, clinic management systems, inventory and ERP modules, CRM tools and custom digital solutions."
     },
     "work.html": {
-      "title": "Selected Work | Kinetix Technologies",
+      "title": "Selected Work | KIN8IX",
       "description": "Real projects built for real businesses: clinic systems, e-commerce platforms, inventory and ERP, CRM suites and high-converting websites."
     },
     "about.html": {
-      "title": "About | Kinetix Technologies",
-      "description": "Kinetix is a focused team of designers and engineers building digital systems with precision, speed and momentum."
+      "title": "About | KIN8IX",
+      "description": "KIN8IX is a focused team of designers and engineers building digital systems with precision, speed and momentum."
     },
     "insights.html": {
-      "title": "Insights | Kinetix Technologies",
+      "title": "Insights | KIN8IX",
       "description": "Notes from the work: faster websites, useful software and systems that hold up in daily use."
     },
     "collaborations.html": {
-      "title": "Collaborations | Kinetix Technologies",
-      "description": "Partner with Kinetix: design and build, subcontracting, product partnerships and consulting."
+      "title": "Collaborations | KIN8IX",
+      "description": "Partner with KIN8IX: design and build, subcontracting, product partnerships and consulting."
     },
     "contact.html": {
-      "title": "Contact | Kinetix Technologies",
-      "description": "Start a project, ask about availability or get in touch with Kinetix Technologies."
+      "title": "Contact | KIN8IX",
+      "description": "Start a project, ask about availability or get in touch with KIN8IX."
     },
     "case-studies/mediflow.html": {
-      "title": "MediFlow | Case Study | Kinetix Technologies",
+      "title": "MediFlow | Case Study | KIN8IX",
       "description": "One patient timeline, from check-in to billing, across every branch."
     },
     "case-studies/stockpilot.html": {
-      "title": "StockPilot | Case Study | Kinetix Technologies",
+      "title": "StockPilot | Case Study | KIN8IX",
       "description": "Inventory and sales management for a distribution company."
     },
     "case-studies/cobalt.html": {
-      "title": "Cobalt | Case Study | Kinetix Technologies",
+      "title": "Cobalt | Case Study | KIN8IX",
       "description": "Payments, subscriptions and order management for a B2B brand."
     },
     "case-studies/pulse.html": {
-      "title": "Pulse | Case Study | Kinetix Technologies",
+      "title": "Pulse | Case Study | KIN8IX",
       "description": "A sales CRM that unifies leads, follow-ups and reporting."
     },
     "insights/why-clinic-systems-fail.html": {
-      "title": "Why most clinic systems fail (and how to avoid it) | Kinetix Insights",
+      "title": "Why most clinic systems fail (and how to avoid it) | KIN8IX Insights",
       "description": "Clinic software often impresses in a demo and falls apart in daily use. Here is what really matters."
     },
     "insights/real-cost-of-a-slow-website.html": {
-      "title": "The real cost of a slow website | Kinetix Insights",
+      "title": "The real cost of a slow website | KIN8IX Insights",
       "description": "Slow sites quietly erode conversions, search rankings and trust. Here is how to measure the cost and fix it."
     },
     "insights/principles-inventory-design.html": {
-      "title": "5 principles we use when designing inventory systems | Kinetix Insights",
+      "title": "5 principles we use when designing inventory systems | KIN8IX Insights",
       "description": "Lessons from inventory and ERP builds about what to prioritise so people actually use the tool."
     },
     "insights/custom-vs-off-the-shelf.html": {
-      "title": "How to choose between a custom system and off-the-shelf tools | Kinetix Insights",
+      "title": "How to choose between a custom system and off-the-shelf tools | KIN8IX Insights",
       "description": "A practical framework for deciding between custom software and ready-made tools."
     },
     "insights/designing-for-non-technical-users.html": {
-      "title": "Designing for non-technical users | Kinetix Insights",
+      "title": "Designing for non-technical users | KIN8IX Insights",
       "description": "Software should not assume users think like developers. Five habits that make interfaces easier to use."
     }
   },
@@ -145,7 +145,7 @@
           "serif": true
         }
       ],
-      "sub": "Kinetix designs and builds high-converting websites, clinic systems, e-commerce stores and business tools for teams that want software they will actually use.",
+      "sub": "KIN8IX designs and builds high-converting websites, clinic systems, e-commerce stores and business tools for teams that want software they will actually use.",
       "badges": [
         {
           "value": "40%",
@@ -170,7 +170,7 @@
       "Custom Software"
     ],
     "why": {
-      "eyebrow": "Why Kinetix",
+      "eyebrow": "Why KIN8IX",
       "title": "Software that earns its place in your day.",
       "lead": "Trusted by growing businesses across industries to build systems that are quick, clear and dependable.",
       "cards": [
@@ -643,7 +643,7 @@
           "serif": false
         },
         {
-          "text": "Kinetix.",
+          "text": "KIN8IX.",
           "serif": true
         }
       ],
@@ -653,7 +653,7 @@
       "eyebrow": "Our story",
       "title": "Software should help businesses move forward.",
       "paragraphs": [
-        "Kinetix Technologies was founded on a simple idea: software should help a business move. We combine clean design, solid engineering and practical thinking to build things people are glad to use.",
+        "KIN8IX was founded on a simple idea: software should help a business move. We combine clean design, solid engineering and practical thinking to build things people are glad to use.",
         "The name comes from kinetics, the science of movement. You can see it in a website that loads instantly, a clinic system that keeps reception calm and an inventory tool a manager can trust.",
         "We are deliberately small. That means the people you meet are the people who build, and everyone stays accountable from the first conversation to the final invoice. We would rather do fewer projects properly than many halfway."
       ]
@@ -773,7 +773,7 @@
       "date": "September 2026",
       "datePublished": "2026-09-01",
       "dateModified": "2026-09-01",
-      "author": "KINETIX TEAM",
+      "author": "KIN8IX TEAM",
       "readTime": "5 MIN READ",
       "title": "Why most clinic systems fail (and how to avoid it)",
       "excerpt": "Clinic software often impresses in a demo and falls apart in daily use. Here is what really matters.",
@@ -843,7 +843,7 @@
       "date": "August 2026",
       "datePublished": "2026-08-01",
       "dateModified": "2026-08-01",
-      "author": "KINETIX TEAM",
+      "author": "KIN8IX TEAM",
       "readTime": "5 MIN READ",
       "title": "The real cost of a slow website",
       "excerpt": "Slow sites quietly erode conversions, search rankings and trust. Here is how to measure the cost and fix it.",
@@ -904,7 +904,7 @@
       "date": "July 2026",
       "datePublished": "2026-07-01",
       "dateModified": "2026-07-01",
-      "author": "KINETIX TEAM",
+      "author": "KIN8IX TEAM",
       "readTime": "5 MIN READ",
       "title": "5 principles we use when designing inventory systems",
       "excerpt": "Lessons from inventory and ERP builds about what to prioritise so people actually use the tool.",
@@ -967,7 +967,7 @@
       "date": "June 2026",
       "datePublished": "2026-06-01",
       "dateModified": "2026-06-01",
-      "author": "KINETIX TEAM",
+      "author": "KIN8IX TEAM",
       "readTime": "5 MIN READ",
       "title": "How to choose between a custom system and off-the-shelf tools",
       "excerpt": "A practical framework for deciding between custom software and ready-made tools.",
@@ -1027,7 +1027,7 @@
       "date": "May 2026",
       "datePublished": "2026-05-01",
       "dateModified": "2026-05-01",
-      "author": "KINETIX TEAM",
+      "author": "KIN8IX TEAM",
       "readTime": "5 MIN READ",
       "title": "Designing for non-technical users",
       "excerpt": "Software should not assume users think like developers. Five habits that make interfaces easier to use.",
@@ -1184,7 +1184,7 @@
     "details": [
       {
         "label": "Email us",
-        "value": "kinetix.technologies.web@gmail.com"
+        "value": "hello@kin8ix.com"
       },
       {
         "label": "Response time",

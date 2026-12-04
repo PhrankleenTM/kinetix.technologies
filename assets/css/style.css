@@ -248,7 +248,7 @@ ul {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(17, 17, 19, 0.97);
+  background: rgba(247, 242, 234, 0.97);
   backdrop-filter: blur(20px);
   display: flex;
   flex-direction: column;
@@ -260,6 +260,9 @@ ul {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s;
+}
+html[data-theme="dark"] .mobile-menu {
+  background: rgba(28, 43, 90, 0.97);
 }
 .menu-open .mobile-menu {
   opacity: 1;

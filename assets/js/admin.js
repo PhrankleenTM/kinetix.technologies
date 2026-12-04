@@ -1,7 +1,49 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   let state = null;
   let activeProjectIndex = null;
+  let activeSection = "projects";
+
+  const THEME_KEY = "kin8ix-theme";
+  const themeMeta = $('meta[name="theme-color"]');
+  const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>';
+  const getPreferredTheme = () => {
+    try {
+      const s = localStorage.getItem(THEME_KEY);
+      if (s === "light" || s === "dark") return s;
+    } catch (e) {}
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  };
+  const applyTheme = (value, persist) => {
+    const theme = value === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+    if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#1C2B5A" : "#F7F2EA");
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, theme);
+      } catch (e) {}
+    }
+    const next = theme === "dark" ? "light mode" : "dark mode";
+    $$(".theme-toggle").forEach((btn) => {
+      const label = "Switch to " + next;
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", label);
+      btn.setAttribute("aria-pressed", String(theme === "dark"));
+      const icon = $(".theme-icon", btn);
+      if (icon) icon.innerHTML = theme === "dark" ? SUN : MOON;
+    });
+  };
+  applyTheme(getPreferredTheme(), false);
+  document.addEventListener("DOMContentLoaded", () => {
+    $$(".theme-toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
+      });
+    });
+    applyTheme(document.documentElement.dataset.theme, false);
+  });
 
   const VIZ_NAMES = ["timeline", "browser", "bars", "layout", "grid", "funnel", "spotlight"];
   const PROJECT_TEMPLATE = {
@@ -212,9 +254,106 @@
     state.caseStudies = cases;
   }
 
+  function normalizeSettings() {
+    state.settings = state.settings || {};
+    state.settings.email = typeof state.settings.email === "string" ? state.settings.email : "";
+    const social = state.settings.social && typeof state.settings.social === "object" ? state.settings.social : {};
+    const meta = window.KIN8IX_SOCIALS || { order: [], platforms: [] };
+    const keys = (meta.order && meta.order.length ? meta.order : Object.keys(social)).slice();
+    Object.keys(social).forEach((key) => {
+      if (!keys.includes(key)) keys.push(key);
+    });
+    const next = {};
+    keys.forEach((key) => {
+      const raw = social[key];
+      if (raw && typeof raw === "object") {
+        next[key] = { url: String(raw.url || "").trim(), enabled: raw.enabled !== false };
+      } else {
+        const url = typeof raw === "string" ? raw.trim() : "";
+        next[key] = { url, enabled: !!url };
+      }
+    });
+    state.settings.social = next;
+  }
+
+  function renderSettings(host) {
+    normalizeSettings();
+    const meta = window.KIN8IX_SOCIALS || { order: [], platforms: [], icons: {} };
+    const group = make("section", "group settings-group");
+    group.appendChild(make("h2", "", "Site settings"));
+    group.appendChild(make("p", "field-hint", "Contact email and the social icons shown in the footer."));
+
+    const emailField = make("div", "field");
+    emailField.appendChild(make("label", "", "Contact email"));
+    const email = document.createElement("input");
+    email.type = "email";
+    email.value = state.settings.email || "";
+    email.placeholder = "hello@kin8ix.com";
+    email.addEventListener("input", () => {
+      state.settings.email = email.value.trim();
+    });
+    emailField.appendChild(email);
+    emailField.appendChild(make("p", "field-hint", "Used for every mailto link and email shown on the site."));
+    group.appendChild(emailField);
+
+    const socialHead = make("div", "settings-subhead");
+    socialHead.appendChild(make("h3", "", "Social links"));
+    socialHead.appendChild(make("p", "field-hint", "Turn a platform on and add its full URL. Only enabled links with a URL appear in the footer."));
+    group.appendChild(socialHead);
+
+    const list = make("div", "social-settings");
+    const order = (meta.order && meta.order.length ? meta.order : Object.keys(state.settings.social || {})).slice();
+    Object.keys(state.settings.social || {}).forEach((key) => {
+      if (!order.includes(key)) order.push(key);
+    });
+    order.forEach((key) => {
+      const platform = (meta.platforms || []).find((p) => p.key === key) || { key, label: key };
+      const entry = state.settings.social[key];
+      const row = make("div", "social-row");
+
+      const head = make("div", "social-row-head");
+      const iconWrap = make("span", "social-row-icon");
+      iconWrap.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${(meta.icons && meta.icons[key]) || ""}</svg>`;
+      head.appendChild(iconWrap);
+      head.appendChild(make("span", "social-row-label", platform.label));
+
+      const toggle = make("label", "switch");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!entry.enabled;
+      cb.addEventListener("change", () => {
+        entry.enabled = cb.checked;
+        row.classList.toggle("is-off", !cb.checked);
+      });
+      const track = make("span", "switch-track");
+      toggle.append(cb, track);
+      head.appendChild(toggle);
+      row.appendChild(head);
+
+      const url = document.createElement("input");
+      url.type = "url";
+      url.value = entry.url || "";
+      url.placeholder = `https://${key === "x" ? "x.com" : key + ".com"}`;
+      url.addEventListener("input", () => {
+        entry.url = url.value.trim();
+      });
+      row.appendChild(url);
+      row.classList.toggle("is-off", !entry.enabled);
+      list.appendChild(row);
+    });
+    group.appendChild(list);
+    host.appendChild(group);
+  }
+
   function render() {
     const host = $("#fields");
     host.innerHTML = "";
+    const title = $("#section-title");
+    if (title) title.textContent = activeSection === "settings" ? "Site settings" : "Projects";
+    if (activeSection === "settings") {
+      renderSettings(host);
+      return;
+    }
     const projects = normalizeProjects();
     const group = make("section", "group project-manager");
     group.appendChild(make("h2", "", `Projects (${projects.length})`));
@@ -244,7 +383,7 @@
       tile.appendChild(cover);
       const body = make("div", "project-tile-body");
       body.appendChild(make("div", "project-tile-title", project.title || "Untitled project"));
-      body.appendChild(make("div", "project-tile-meta", `${project.category || "Uncategorised"}${project.year ? " � " + project.year : ""}`));
+      body.appendChild(make("div", "project-tile-meta", `${project.category || "Uncategorised"}${project.year ? " · " + project.year : ""}`));
       tile.appendChild(body);
       tile.addEventListener("click", () => openProject(i));
       grid.appendChild(tile);
@@ -268,7 +407,7 @@
     }
     card.appendChild(cover);
     const body = make("div", "project-preview-body");
-    body.appendChild(make("div", "project-preview-meta", `${project.category || ""}${project.year ? " � " + project.year : ""}`));
+    body.appendChild(make("div", "project-preview-meta", `${project.category || ""}${project.year ? " · " + project.year : ""}`));
     body.appendChild(make("h3", "", project.title || "Project name"));
     body.appendChild(make("p", "", project.description || "Project description will appear here."));
     const tags = make("div", "project-preview-tags");
@@ -506,8 +645,18 @@
     state = await api("/api/content");
     state.work = state.work || {};
     state.work.projects = state.work.projects || [];
+    normalizeSettings();
     render();
   }
+
+  $$(".sections button[data-section]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeSection = btn.dataset.section || "projects";
+      $$(".sections button").forEach((b) => b.classList.toggle("active", b === btn));
+      activeProjectIndex = null;
+      render();
+    });
+  });
 
   $("#login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -546,6 +695,7 @@
       const imported = JSON.parse(await file.text());
       if (!imported || typeof imported !== "object" || Array.isArray(imported)) throw new Error("Invalid backup file");
       state = imported; state.work = state.work || {}; state.work.projects = state.work.projects || [];
+      normalizeSettings();
       render(); status("Backup loaded. Click Save to publish.", "ok");
     } catch (err) { status(err.message, "err"); }
   });

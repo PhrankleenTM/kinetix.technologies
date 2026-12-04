@@ -13,7 +13,7 @@
         "selector": [".btn-nav", ".mobile-menu a.btn"],
         "render": "ctaLabel"
       },
-      "settings.social": { "selector": ".socials", "render": "socials" },
+      "settings.social": { "selector": ".f-grid > div:first-child", "render": "socials" },
       "settings.email": {
         "selector": "a[href^=\"mailto:\"]",
         "render": "mailto"
@@ -26,7 +26,7 @@
       "insights.newsletter.note": ".f-grid > div:nth-child(4) > .note:last-of-type",
       "ui.footerNewsletterNote": ".f-grid > div:nth-child(4) > .note:first-of-type"
     },
-    "special": ["seo", "colors", "logo", "ui", "siteName", "companyFooter"]
+    "special": ["seo", "logo", "ui", "siteName", "companyFooter"]
   },
   "index.html": {
     "list": {

@@ -25,6 +25,7 @@
 
 - The static marketing site has a CMS/admin panel that works locally and on Vercel.
 - Public pages fetch CMS data from `/api/bootstrap`; local server injection was removed.
+- Batch (2026-12-04): recolored .cta::before/.::after to navy/cream with html[data-theme="dark"] overrides; added .socials {margin-top:18px}; admin.js socials order fallback; removed colors from _global.special in bindings.json; admin.css rewritten with --admin-* vars; admin.html theme toggle script; cms-loader.js socials load order; all JS passes node --check; see summary above.
 - Writes, auth, and uploads are handled by `/api/*` Vercel serverless functions.
 - Hosted persistent records use **Neon/Postgres** via `DATABASE_URL`:
   - `cms_kv` — editable site content

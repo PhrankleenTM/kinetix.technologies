@@ -743,8 +743,8 @@ html[data-theme="light"] .hero.has-cms-cover {
   border-radius: 24px;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.028),
-    rgba(255, 255, 255, 0)
+    rgba(28, 43, 90, 0.035),
+    rgba(28, 43, 90, 0)
   );
   padding: 32px;
   overflow: hidden;
@@ -758,7 +758,7 @@ html[data-theme="light"] .hero.has-cms-cover {
   inset: 0;
   background: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(244, 244, 245, 0.085),
+    rgba(28, 43, 90, 0.06),
     transparent 60%
   );
   opacity: 0;
@@ -771,6 +771,20 @@ html[data-theme="light"] .hero.has-cms-cover {
 .card:hover {
   border-color: var(--line-strong);
   transform: translateY(-4px);
+}
+html[data-theme="dark"] .card {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.028),
+    rgba(255, 255, 255, 0)
+  );
+}
+html[data-theme="dark"] .card::before {
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(244, 244, 245, 0.085),
+    transparent 60%
+  );
 }
 .ico {
   width: 48px;
@@ -932,7 +946,7 @@ html[data-theme="light"] .hero.has-cms-cover {
   border: 1px solid var(--line);
   border-radius: 26px;
   overflow: hidden;
-  background: var(--surface);
+  background: var(--bg);
   transition:
     border-color 0.3s,
     transform 0.5s var(--ease);
@@ -941,8 +955,23 @@ html[data-theme="light"] .hero.has-cms-cover {
   border-color: var(--line-strong);
   transform: translateY(-6px);
 }
+html[data-theme="dark"] .pcard {
+  background: var(--surface);
+}
 .pcard .viz {
   aspect-ratio: 16/10;
+  background:
+    radial-gradient(
+      ellipse at 30% 0%,
+      rgba(244, 244, 245, 0.12),
+      transparent 60%
+    ),
+    var(--navy);
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+html[data-theme="dark"] .pcard .viz {
   background:
     radial-gradient(
       ellipse at 30% 0%,
@@ -950,9 +979,6 @@ html[data-theme="light"] .hero.has-cms-cover {
       transparent 60%
     ),
     var(--surface-2);
-  position: relative;
-  overflow: hidden;
-  border-bottom: 1px solid var(--line);
 }
 .pcard .viz svg {
   width: 100%;
@@ -1350,7 +1376,7 @@ html[data-theme="light"] .hero.has-cms-cover {
   background: conic-gradient(
     from 0deg,
     transparent 0 68%,
-    rgba(244, 244, 245, 0.5) 84%,
+    rgba(28, 43, 90, 0.22) 84%,
     transparent 100%
   );
   animation: spin 10s linear infinite;
@@ -1364,11 +1390,28 @@ html[data-theme="light"] .hero.has-cms-cover {
   background:
     radial-gradient(
       ellipse at 50% 0%,
+      rgba(28, 43, 90, 0.06),
+      transparent 62%
+    ),
+    var(--bg);
+  z-index: -1;
+}
+html[data-theme="dark"] .cta::before {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 68%,
+    rgba(244, 244, 245, 0.5) 84%,
+    transparent 100%
+  );
+}
+html[data-theme="dark"] .cta::after {
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
       rgba(244, 244, 245, 0.1),
       transparent 62%
     ),
     var(--surface);
-  z-index: -1;
 }
 @keyframes spin {
   to {
@@ -1968,6 +2011,7 @@ html[data-theme="light"] .hero.has-cms-cover {
 .socials {
   display: flex;
   gap: 10px;
+  margin-top: 18px;
 }
 .socials a {
   width: 42px;

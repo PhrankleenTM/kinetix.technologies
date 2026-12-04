@@ -2075,10 +2075,21 @@ html[data-theme="light"] .wordmark {
   }
 }
 
-.logo-img{display:block !important;height:34px;width:auto;max-width:min(220px,52vw)}
+.logo-img{display:block !important;height:40px;width:auto;max-width:min(250px,56vw)}
 .logo-img-dark{display:none !important}
 html[data-theme="dark"] .logo-img-light{display:none !important}
 html[data-theme="dark"] .logo-img-dark{display:block !important}
 .logo .logo-img{visibility:visible;opacity:1}
 .wordmark{background:none !important}
 html[data-theme="dark"] .wordmark{background:none !important}
+/* Dark mode: cream scrolled navbar mirrors light-mode logo + navy controls */
+html[data-theme="dark"] .nav.scrolled .logo-img-light{display:block !important}
+html[data-theme="dark"] .nav.scrolled .logo-img-dark{display:none !important}
+html[data-theme="dark"] .nav.scrolled .burger span{background:var(--navy)}
+html[data-theme="dark"] .nav.scrolled .burger{border-color:rgba(28,43,90,.34)}
+html[data-theme="dark"] .nav.scrolled .theme-toggle{color:var(--navy);border-color:rgba(28,43,90,.34)}
+html[data-theme="dark"] .nav.scrolled .theme-toggle:hover{background:rgba(28,43,90,.08);border-color:var(--navy)}
+html[data-theme="dark"] .nav.scrolled .links a{color:rgba(28,43,90,.72)}
+html[data-theme="dark"] .nav.scrolled .links a:hover,
+html[data-theme="dark"] .nav.scrolled .links a.active{color:var(--navy);background:rgba(28,43,90,.1)}
+html[data-theme="dark"] .nav.scrolled .btn-nav{background:var(--navy);border-color:var(--navy);color:var(--cream)}

@@ -572,3 +572,5 @@ Implemented first portal slice on the existing stack (static HTML/CSS/vanilla JS
 - Not browser/DB smoke-tested after this pass.
 
 - Hotfix (2026-12-04): restored missing marketing nav links/burger/mobile menu removed during rebrand replacement; fixed CSS that hid logo images.
+- Hotfix (2026-12-04): fixed reveal-script crash (`$` -> `$$` for list `forEach`) that left sections at `opacity:0`; removed legacy `html[data-theme="light"]` zinc override in `style.css`.
+- Hotfix (2026-12-04): fixed "renders correct then reverts" flash. `/api/bootstrap` served stale stored DB content (old zinc palette/brand), so `cms.js` re-applied it after load. `api/_lib/store.js` now strips `settings.colors` from served content (CSS `:root`/dark tokens own the palette per theme; single CMS palette also broke dark mode) and repairs legacy Kinetix `siteName`/`logoImage`/`email` from `data/content.json`. CMS color override is intentionally disabled; re-enable only with theme-specific tokens.

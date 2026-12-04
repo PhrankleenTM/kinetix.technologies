@@ -161,28 +161,54 @@ function verifyPassword(record, password) {
   }
 }
 
+// Brand palette is owned by style.css tokens (per theme). A stored CMS colors
+// row overrides those tokens after load, which is the correct-then-revert flash
+// and also breaks dark mode, so never serve it. Legacy brand identity is repaired.
+function reconcileBrand(stored, defaults) {
+  if (!stored || typeof stored !== "object") return stored;
+  const def = (defaults && defaults.settings) || {};
+  const s =
+    stored.settings && typeof stored.settings === "object"
+      ? stored.settings
+      : (stored.settings = {});
+  if ("colors" in s) delete s.colors;
+  if (def.siteName && (!s.siteName || /kinetix/i.test(String(s.siteName)))) {
+    s.siteName = def.siteName;
+  }
+  if (def.logoImage && (!s.logoImage || /kinetix/i.test(String(s.logoImage)))) {
+    s.logoImage = def.logoImage;
+  }
+  if (def.email && (!s.email || /kinetix\.technologies/i.test(String(s.email)))) {
+    s.email = def.email;
+  }
+  return stored;
+}
+
 async function getContent() {
+  const defaults = readJsonFile(CONTENT_FILE, {});
   if (dbConfigured()) {
     const stored = await db.getKV(CONTENT_KEY);
     if (stored && typeof stored === "object" && !Array.isArray(stored)) {
-      return stored;
+      return reconcileBrand(stored, defaults);
     }
-    const seed = readJsonFile(CONTENT_FILE, {});
-    await db.setKV(CONTENT_KEY, seed);
-    return seed;
+    await db.setKV(CONTENT_KEY, defaults);
+    return defaults;
   }
   if (blobConfigured()) {
-    const text = await readBlob(CONTENT_BLOB);
+    let text = null;
+    try {
+      text = await readBlob(CONTENT_BLOB);
+    } catch (e) {}
     if (text) {
       try {
         const value = JSON.parse(text);
         if (value && typeof value === "object" && !Array.isArray(value)) {
-          return value;
+          return reconcileBrand(value, defaults);
         }
       } catch (e) {}
     }
   }
-  return readJsonFile(CONTENT_FILE, {});
+  return reconcileBrand(readJsonFile(CONTENT_FILE, {}), defaults);
 }
 
 function syncCaseStudies(content) {

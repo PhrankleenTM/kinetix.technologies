@@ -28,7 +28,8 @@ async function ensureSeedAdmin() {
     );
     adminId = created.rows[0].id;
   }
-  await db.query(`UPDATE portal_users SET role='client', updated_at=now() WHERE role='admin' AND id<>$1`, [adminId]);
+  // removed: line that demoted other admins to client
+  // await db.query(`UPDATE portal_users SET role='client', updated_at=now() WHERE role='admin' AND id<>$1`, [adminId]);
 }
 
 async function createUser({ fullName, email, phone, company, password }) {

@@ -719,3 +719,24 @@
     } catch (err) { status(err.message, "err"); }
   })();
 })();
+
+function togglePassword(inputId) {
+  const input = document.getElementById(inputId);
+  const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+  input.setAttribute('type', type);
+  const toggle = input.parentElement.querySelector('.eye-toggle');
+  const svg = toggle.querySelector('svg');
+  const path = svg.querySelector('path');
+  const circle = svg.querySelector('circle');
+  if (type === 'text') {
+    path.setAttribute('d', 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z');
+    circle.setAttribute('cx', '12');
+    circle.setAttribute('cy', '12');
+    circle.setAttribute('r', '3');
+  } else {
+    path.setAttribute('d', 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z');
+    circle.setAttribute('cx', '12');
+    circle.setAttribute('cy', '12');
+    circle.setAttribute('r', '3');
+  }
+}

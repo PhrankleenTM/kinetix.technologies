@@ -578,3 +578,5 @@ Implemented first portal slice on the existing stack (static HTML/CSS/vanilla JS
 - Hotfix (2026-12-04): dark-mode scrolled navbar has a Cream background, so Cream logo/burger/theme icons vanished. On `html[data-theme="dark"] .nav.scrolled` the navbar now uses the light-mode (Navy) logo and Navy links/icons/CTA. Bumped `.logo-img` height 34px -> 40px (`max-width` 220px -> 250px, mobile 56vw). Transparent top nav keeps the Cream logo for contrast over the Navy hero.
 - Hotfix (2026-12-04): mobile menu overlay was hardcoded near-black rgba(17,17,19,.97); now Cream in light mode and Navy in dark mode.
 - Hero cleanup (2026-12-04): removed `.hero-tag` pills from all 16 marketing pages (and deleted their CSS); hero `.serif` words now inherit full sans styling; light-mode `.code` terminal and stat `.badge` cards use Cream text; footer X/GitHub icons are 18px inside 42px circular buttons.
+
+- Vercel deployment (2026-12-04): set `PORTAL_ADMIN_EMAIL=kinetix.technologies.web@gmail.com` in Vercel Dashboard → Settings → Environment Variables; redeployed. This ensures the admin email is available in production (local `.env.local` only affects `npm start`).

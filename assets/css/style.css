@@ -483,6 +483,19 @@ html[data-theme="light"] .hero.has-cms-cover {
 .hero.short {
   min-height: 76svh;
   padding: 130px 0 80px;
+  background-size: cover;
+  background-position: center;
+  background-blend-mode: overlay;
+  position: relative;
+}
+.hero.short::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--grid-bg);
+  filter: blur(8px);
+  z-index: -1;
+  pointer-events: none;
 }
 .hero .grid-bg {
   position: absolute;
@@ -1656,6 +1669,10 @@ html[data-theme="dark"] .cta::after {
 }
 .case-project-link[hidden] {
   display: none;
+}
+.case-gallery-wrap {
+  display: block;
+  margin-top: 40px;
 }
 .case-gallery-wrap[hidden] {
   display: none;

@@ -238,9 +238,8 @@
     schema.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
   }
 
-  function loadCmsScript() {
-    if (window.Kin8ixCMS) return Promise.resolve();
-    const existing = document.querySelector('script[src="/assets/js/cms.js"]');
+  function loadScript(src) {
+    const existing = document.querySelector(`script[src="${src}"]`);
     if (existing) {
       return new Promise((resolve, reject) => {
         existing.addEventListener("load", resolve, { once: true });
@@ -249,12 +248,22 @@
     }
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "/assets/js/cms.js";
+      script.src = src;
       script.defer = true;
       script.onload = resolve;
       script.onerror = reject;
       document.head.appendChild(script);
     });
+  }
+
+  function loadSocials() {
+    if (window.KIN8IX_SOCIALS) return Promise.resolve();
+    return loadScript("/assets/js/social-platforms.js");
+  }
+
+  function loadCmsScript() {
+    if (window.Kin8ixCMS) return Promise.resolve();
+    return loadScript("/assets/js/cms.js");
   }
 
   async function load() {
@@ -268,6 +277,11 @@
       if (!res.ok) throw new Error("Bootstrap failed: " + res.status);
       const data = await res.json();
       const content = data.content || data;
+      try {
+        await loadSocials();
+      } catch (socialError) {
+        console.warn("KIN8IX social metadata unavailable", socialError);
+      }
       await loadCmsScript();
       window.__CMS__ = data;
       window.Kin8ixCMS.init(data);

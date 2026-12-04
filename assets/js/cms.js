@@ -268,21 +268,44 @@
       setText(el, value, el.classList.contains("btn") ? "first" : "");
     },
     socials: (value, el) => {
-      const paths = {
-        linkedin:
-          '<path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.75 9.75h3.8v1.6h.06c.53-1 1.82-2.05 3.75-2.05 4 0 4.74 2.6 4.74 6V21h-4v-4.9c0-1.2 0-2.7-1.7-2.7s-1.95 1.3-1.95 2.6V21h-4z"/>',
-        x: '<path d="M17.7 3h3.1l-6.8 7.7L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L2 3h6.4l4.4 5.9zm-1.1 16.2h1.7L7.5 4.7H5.7z"/>',
-        github:
-          '<path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>',
+      const meta = window.KIN8IX_SOCIALS || {};
+      const platforms = meta.platforms || [];
+      const icons = meta.icons || {};
+      const data = value && typeof value === "object" ? value : {};
+      const labels = {};
+      platforms.forEach((p) => {
+        labels[p.key] = p.label;
+      });
+      const urlOf = (entry) =>
+        entry && typeof entry === "object" ? entry.url || "" : entry || "";
+      const isOn = (entry) => {
+        if (!entry) return false;
+        if (typeof entry === "object") return entry.enabled !== false && !!entry.url;
+        return !!entry;
       };
-      const labels = { linkedin: "LinkedIn", x: "X", github: "GitHub" };
-      el.innerHTML = Object.keys(labels)
-        .filter((k) => value && value[k])
-        .map(
-          (k) =>
-            `<a href="${esc(value[k])}" aria-label="${labels[k]}" rel="noopener"><svg viewBox="0 0 24 24"><path d="${paths[k]}"/></svg></a>`,
-        )
+      const order = (meta.order && meta.order.length ? meta.order : Object.keys(data)).slice();
+      Object.keys(data).forEach((key) => {
+        if (!order.includes(key)) order.push(key);
+      });
+      const links = order
+        .filter((key) => isOn(data[key]))
+        .map((key) => {
+          const label = labels[key] || key.charAt(0).toUpperCase() + key.slice(1);
+          const path = icons[key] || '<circle cx="12" cy="12" r="9"/>';
+          return `<a href="${esc(urlOf(data[key]))}" aria-label="${esc(label)}" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg></a>`;
+        })
         .join("");
+      [...el.children].forEach((child) => {
+        if (child.classList && child.classList.contains("socials")) child.remove();
+        else if (child.tagName === "A" && child.hasAttribute("aria-label") && !child.classList.contains("logo")) child.remove();
+      });
+      if (!links) return;
+      const wrap = document.createElement("div");
+      wrap.className = "socials";
+      wrap.innerHTML = links;
+      const logo = el.querySelector(":scope > .logo");
+      if (logo && logo.nextSibling) el.insertBefore(wrap, logo.nextSibling);
+      else el.appendChild(wrap);
     },
     infoList: (items, el) => {
       el.innerHTML = (items || [])

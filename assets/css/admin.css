@@ -78,6 +78,30 @@ html[data-theme="dark"] {
   border: 1px solid var(--admin-line-strong);
   border-radius: 10px;
   padding: 13px 14px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  box-sizing: border-box;
+}
+
+.password-field {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.password-field .eye-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  padding: 4px;
+  background: var(--admin-bg);
+  border-radius: 50%;
+}
+
+.password-field .eye-toggle svg {
+  width: 18px;
+  height: 18px;
 }
 
 .login-card .btn,

@@ -570,3 +570,5 @@ Implemented first portal slice on the existing stack (static HTML/CSS/vanilla JS
 - Applied Cream/Navy palette foundation across site/admin/portal: light=`#F7F2EA` dominant / `#1C2B5A` secondary, dark=`#1C2B5A` dominant / `#F7F2EA` secondary; theme init respects stored preference then system preference.
 - Updated brand text/default URLs/contacts from Kinetix/old domain to KIN8IX/`https://kin8ix.com`/`hello@kin8ix.com` (including defaults in API/mail/store/sitemap/content). `.vercel/project.json` projectName updated to `kin8ix`.
 - Not browser/DB smoke-tested after this pass.
+
+- Hotfix (2026-12-04): restored missing marketing nav links/burger/mobile menu removed during rebrand replacement; fixed CSS that hid logo images.

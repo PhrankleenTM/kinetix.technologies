@@ -152,11 +152,7 @@ ul {
   letter-spacing: -0.02em;
   font-size: 1.08rem;
 }
-.logo svg,
-.logo img,
-.logo .wordmark {
-  display: none;
-}
+.logo .wordmark { display: none; }
 
 .logo small {
   font-family: var(--mono);
@@ -2192,9 +2188,10 @@ html[data-theme="light"] .article ul li {
   }
 }
 
-.logo-img{display:block;height:32px;width:auto}
-.logo-img-dark{display:none}
-html[data-theme="dark"] .logo-img-light{display:none}
-html[data-theme="dark"] .logo-img-dark{display:block}
+.logo-img{display:block !important;height:34px;width:auto;max-width:min(220px,52vw)}
+.logo-img-dark{display:none !important}
+html[data-theme="dark"] .logo-img-light{display:none !important}
+html[data-theme="dark"] .logo-img-dark{display:block !important}
+.logo .logo-img{visibility:visible;opacity:1}
 .wordmark{background:none !important}
 html[data-theme="dark"] .wordmark{background:none !important}

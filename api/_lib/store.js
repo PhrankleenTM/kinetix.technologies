@@ -165,7 +165,8 @@ function verifyPassword(record, password) {
 
 // Brand palette is owned by style.css tokens (per theme). A stored CMS colors
 // row overrides those tokens after load, which is the correct-then-revert flash
-// and also breaks dark mode, so never serve it. Legacy brand identity is repaired.
+// and also breaks dark mode, so never serve it. Missing brand fields fall back
+// to the defaults, but explicit values saved from the CMS are always kept.
 function reconcileBrand(stored, defaults) {
   if (!stored || typeof stored !== "object") return stored;
   const def = (defaults && defaults.settings) || {};
@@ -174,15 +175,9 @@ function reconcileBrand(stored, defaults) {
       ? stored.settings
       : (stored.settings = {});
   if ("colors" in s) delete s.colors;
-  if (def.siteName && (!s.siteName || /kinetix/i.test(String(s.siteName)))) {
-    s.siteName = def.siteName;
-  }
-  if (def.logoImage && (!s.logoImage || /kinetix/i.test(String(s.logoImage)))) {
-    s.logoImage = def.logoImage;
-  }
-  if (def.email && (!s.email || /kinetix\.technologies/i.test(String(s.email)))) {
-    s.email = def.email;
-  }
+  if (def.siteName && !s.siteName) s.siteName = def.siteName;
+  if (def.logoImage && !s.logoImage) s.logoImage = def.logoImage;
+  if (def.email && !s.email) s.email = def.email;
   return stored;
 }
 

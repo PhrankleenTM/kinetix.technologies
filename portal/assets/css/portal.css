@@ -36,6 +36,14 @@ a.card:hover .value{transform:translateY(-1px);color:var(--p-text)}
 .form,.form-grid{display:grid;gap:16px;max-width:720px}.field{display:grid;gap:10px;min-width:0}.field label{font-size:.78rem;color:var(--p-muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;line-height:1.2}
 .field input,.field select,.field textarea,input[type="file"]{width:100%;max-width:100%;min-width:0;padding:13px 14px;border-radius:14px;border:1px solid var(--p-line-strong);background:rgba(28,43,90,.025);color:var(--p-text);font:inherit;transition:border-color .2s,background .2s}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:rgba(28,43,90,.45);background:rgba(28,43,90,.05)}
+.field{position:relative;margin-bottom:16px}
+.field .eye-toggle{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;line-height:0;padding:4px}
+.field .eye-toggle svg{
+  width:18px;height:18px;fill:none;stroke:var(--p-muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.field .eye-toggle:hover svg{stroke:var(--p-text)}
+html[data-theme="dark"] .field .eye-toggle svg{stroke:rgba(247,242,234,.7)}
+.field:has(.eye-toggle) input{padding-right:44px}
 .field input::placeholder,.field textarea::placeholder{color:rgba(28,43,90,.55)}
 .field select option{background:var(--p-surface);color:var(--p-text)}
 .field textarea{min-height:120px;resize:vertical}.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}.row>.field{flex:1 1 220px;min-width:0}

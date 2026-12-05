@@ -722,21 +722,25 @@
 
 function togglePassword(inputId) {
   const input = document.getElementById(inputId);
+  if (!input) return;
   const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
   input.setAttribute('type', type);
-  const toggle = input.parentElement.querySelector('.eye-toggle');
-  const svg = toggle.querySelector('svg');
+  const toggle = input.parentElement && input.parentElement.querySelector('.eye-toggle');
+  const svg = toggle && toggle.querySelector('svg');
+  if (!svg) return;
   const path = svg.querySelector('path');
-  const circle = svg.querySelector('circle');
+  let slash = svg.querySelector('line');
   if (type === 'text') {
     path.setAttribute('d', 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z');
-    circle.setAttribute('cx', '12');
-    circle.setAttribute('cy', '12');
-    circle.setAttribute('r', '3');
-  } else {
-    path.setAttribute('d', 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z');
-    circle.setAttribute('cx', '12');
-    circle.setAttribute('cy', '12');
-    circle.setAttribute('r', '3');
+    if (!slash) {
+      slash = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      slash.setAttribute('x1', '3');
+      slash.setAttribute('y1', '3');
+      slash.setAttribute('x2', '21');
+      slash.setAttribute('y2', '21');
+      svg.appendChild(slash);
+    }
+  } else if (slash) {
+    slash.remove();
   }
 }

@@ -12,11 +12,24 @@ module.exports = async function handler(req, res) {
       store.sendJson(res, 401, { ok: false, error: "Incorrect password" });
       return;
     }
+    const cookies = [await store.sessionCookie()];
+    try {
+      const portal = require("./_lib/portal-store");
+      const portalAuth = require("./_lib/portal-auth");
+      await portal.ensureSeedAdmin();
+      const email = portalAuth.normalizeEmail(process.env.PORTAL_ADMIN_EMAIL || "hello@kin8ix.com");
+      const portalUser = await portal.getUserByEmail(email);
+      if (portalUser && portalUser.role === "admin" && portalUser.is_active) {
+        cookies.push(await portalAuth.sessionCookie(portalUser));
+      }
+    } catch (e) {
+      console.error("[admin] portal session link failed", e && (e.code || e.message));
+    }
     store.sendJson(
       res,
       200,
       { ok: true },
-      { "Set-Cookie": await store.sessionCookie() },
+      { "Set-Cookie": cookies },
     );
   } catch (err) {
     store.sendJson(res, 500, { error: err.message || "Server error" });

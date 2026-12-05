@@ -580,3 +580,16 @@ Implemented first portal slice on the existing stack (static HTML/CSS/vanilla JS
 - Hero cleanup (2026-12-04): removed `.hero-tag` pills from all 16 marketing pages (and deleted their CSS); hero `.serif` words now inherit full sans styling; light-mode `.code` terminal and stat `.badge` cards use Cream text; footer X/GitHub icons are 18px inside 42px circular buttons.
 
 - Vercel deployment (2026-12-04): set `PORTAL_ADMIN_EMAIL=kinetix.technologies.web@gmail.com` in Vercel Dashboard → Settings → Environment Variables; redeployed. This ensures the admin email is available in production (local `.env.local` only affects `npm start`).
+
+## 15. Portal auth + password-toggle fixes (2026-12-05)
+
+- Fixed portal login/reset bug: `api/_lib/store.js` `verifyPassword` now accepts both `{hash,salt}` and DB rows with `{password_hash,password_salt}`. Previously portal login always returned "Invalid email or password" even after a successful reset.
+- Portal: exposed global `window.togglePassword`, made `.eye-toggle` clickable with a visible stroke icon, fixed the dark-mode selector, and reserved input padding so text does not sit under the icon.
+- Admin: wrapped the login password input in `.password-field` so the eye toggle positions correctly; `togglePassword` now guards missing nodes and shows an eye-off state.
+
+## 16. Unified admin entry + password toggles (2026-12-05)
+
+- `/admin` is now the single admin entry: sidebar has **Website** (Projects, Site settings) and **Portal** (Requests & quotes, Client projects, Tickets, Client view). Portal admin pages link back with a **Website** button.
+- One sign-in: CMS login also creates a portal admin session for `PORTAL_ADMIN_EMAIL` (when the portal DB is available); portal admin login creates the CMS session for that same primary admin. Each side's logout clears both sessions.
+- Existing `/portal/admin`, `/portal/admin/projects`, `/portal/admin/tickets` URLs still work; no redirect was added because those pages remain the portal workspace.
+- Added working eye toggles to portal signup, reset-password, profile, and verify password/confirm fields; shared `.eye-toggle` styling handles clickability and dark mode.

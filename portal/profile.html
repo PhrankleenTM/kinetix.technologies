@@ -5,7 +5,7 @@
 <div class="field"><label>Email</label><input name="email" disabled></div>
 <div class="field"><label>Phone</label><input name="phone"></div>
 <div class="field"><label>Company</label><input name="company"></div>
-<div class="field"><label>New password (optional)</label><input name="password" type="password" minlength="8"></div>
+<div class="field"><label>New password (optional)</label><input id="profile-password" name="password" type="password" minlength="8"><span class="eye-toggle" onclick="togglePassword('profile-password')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></span></div>
 <button class="btn primary" type="submit">Save profile</button></form></section></div>
 <script src="/portal/assets/js/portal.js"></script><script>
  (async()=>{const user=await Portal.requireAuth(); if(!user) return; const nav=document.getElementById('nav'); nav.innerHTML=user.role==='admin'?'<a class="btn" href="/portal/admin">Admin</a><a class="btn" href="/portal/admin/projects">Projects</a><a class="btn" href="/portal/admin/tickets">Tickets</a>':'<a class="btn" href="/portal/dashboard">Dashboard</a><a class="btn" href="/portal/requests">My requests</a>'; Portal.initNav();

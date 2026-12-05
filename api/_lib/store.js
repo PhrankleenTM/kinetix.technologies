@@ -146,12 +146,14 @@ function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
 }
 
 function verifyPassword(record, password) {
-  if (!record || typeof record.hash !== "string" || typeof record.salt !== "string") {
+  const hash = record && (record.hash || record.password_hash);
+  const salt = record && (record.salt || record.password_salt);
+  if (typeof hash !== "string" || typeof salt !== "string") {
     return false;
   }
   try {
-    const expected = Buffer.from(record.hash, "hex");
-    const actual = crypto.scryptSync(password, record.salt, expected.length);
+    const expected = Buffer.from(hash, "hex");
+    const actual = crypto.scryptSync(password, salt, expected.length);
     return (
       expected.length === actual.length &&
       crypto.timingSafeEqual(expected, actual)

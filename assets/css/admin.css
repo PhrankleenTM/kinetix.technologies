@@ -168,7 +168,17 @@ html[data-theme="dark"] {
   gap: 4px;
 }
 
-.sections button {
+.nav-group {
+  width: 100%;
+  margin: 14px 12px 4px;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--admin-muted);
+}
+
+.sections button,
+.sections a {
   text-align: left;
   background: transparent;
   border: 0;
@@ -177,9 +187,11 @@ html[data-theme="dark"] {
   border-radius: 9px;
   cursor: pointer;
   font-size: 0.92rem;
+  text-decoration: none;
 }
 
 .sections button:hover,
+.sections a:hover,
 .sections button.active {
   background: var(--admin-accent);
   color: var(--admin-accent-ink);

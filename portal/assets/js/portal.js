@@ -109,6 +109,14 @@ const Portal = {
   async requireAuth() { const s = await this.api("/api/portal/auth/status"); if (!s.authenticated) { location.href = "/portal/login?next=" + encodeURIComponent(location.pathname + location.search); return null; } return s.user; },
   async requireAdmin() { const u = await this.requireAuth(); if (!u) return null; if (u.role !== "admin") { location.href = "/portal/dashboard"; return null; } return u; },
   escape(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c])); },
+  togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+    input.setAttribute('type', type);
+  },
 };
+
+window.togglePassword = (id) => Portal.togglePassword(id);
 
 document.addEventListener('DOMContentLoaded', () => Portal.initNav());

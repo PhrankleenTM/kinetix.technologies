@@ -1974,7 +1974,7 @@ html[data-theme="dark"] .cta::after {
 }
 .f-grid {
   display: grid;
-  grid-template-columns: 1.4fr 0.7fr 0.7fr 1.2fr;
+  grid-template-columns: 1.4fr 0.7fr 1.2fr;
   gap: 48px;
 }
 @media (max-width: 960px) {

@@ -488,15 +488,6 @@ html[data-theme="light"] .hero.has-cms-cover {
   background-blend-mode: overlay;
   position: relative;
 }
-.hero.short::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--grid-bg);
-  filter: blur(8px);
-  z-index: -1;
-  pointer-events: none;
-}
 .hero .grid-bg {
   position: absolute;
   inset: 0;

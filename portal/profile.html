@@ -1,4 +1,4 @@
-﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profile | KIN8IX Portal</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/portal/assets/css/portal.css?v=4"></head>
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profile | KIN8IX Portal</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/portal/assets/css/portal.css?v=5"></head>
 <body><div class="portal-shell"><nav class="portal-nav"><a class="portal-brand" href="/portal/dashboard"><img src="/assets/img/logo/kin8ix-full-light.svg" alt="KIN8IX"><span>KIN8IX Portal</span></a><div class="portal-nav-links" id="nav"></div></nav>
 <section class="panel"><h2>Profile</h2><form id="form" class="form"><div id="msg" class="msg hidden"></div>
 <div class="field"><label>Full name</label><input name="fullName" required></div>
@@ -7,7 +7,7 @@
 <div class="field"><label>Company</label><input name="company"></div>
 <div class="field"><label>New password (optional)</label><input id="profile-password" name="password" type="password" minlength="8"><span class="eye-toggle" onclick="togglePassword('profile-password')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></span></div>
 <button class="btn primary" type="submit">Save profile</button></form></section></div>
-<script src="/portal/assets/js/portal.js?v=4"></script><script>
+<script src="/portal/assets/js/portal.js?v=5"></script><script>
  (async()=>{const user=await Portal.requireAuth(); if(!user) return; const nav=document.getElementById('nav'); nav.innerHTML=user.role==='admin'?'<a class="btn" href="/portal/admin">Admin</a><a class="btn" href="/portal/admin/projects">Projects</a><a class="btn" href="/portal/admin/tickets">Tickets</a>':'<a class="btn" href="/portal/dashboard">Dashboard</a><a class="btn" href="/portal/requests">My requests</a>'; Portal.initNav();
  const form=document.getElementById('form'); const msg=document.getElementById('msg');
  const fill=(u)=>{form.fullName.value=u.fullName||''; form.email.value=u.email||''; form.phone.value=u.phone||''; form.company.value=u.company||'';};

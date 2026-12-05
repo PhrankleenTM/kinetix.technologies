@@ -1,6 +1,8 @@
 const Portal = {
   initTheme() {
     const key='kin8ix-theme';
+    const sun='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+    const moon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     const get=()=>{ try{ const s=localStorage.getItem(key); if(s==='light'||s==='dark') return s; }catch(e){} return (window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'; };
     const apply=(v,persist)=>{
       const t=v==='dark'?'dark':'light';
@@ -8,7 +10,12 @@ const Portal = {
       if(persist){ try{ localStorage.setItem(key,t);}catch(e){} }
       document.querySelectorAll('.portal-brand img').forEach(img=>{ img.src=t==='dark'?'/assets/img/logo/kin8ix-full-dark.svg':'/assets/img/logo/kin8ix-full-light.svg'; });
       const b=document.querySelector('.theme-toggle');
-      if(b){ b.textContent=t==='dark'?'Light mode':'Dark mode'; b.setAttribute('aria-pressed', String(t==='dark')); b.setAttribute('aria-label', t==='dark'?'Switch to light mode':'Switch to dark mode'); }
+      if(b){
+        b.innerHTML='<span class="theme-icon" aria-hidden="true">'+(t==='dark'?sun:moon)+'</span>';
+        b.setAttribute('aria-pressed', String(t==='dark'));
+        b.setAttribute('aria-label', t==='dark'?'Switch to light mode':'Switch to dark mode');
+        b.title=t==='dark'?'Switch to light mode':'Switch to dark mode';
+      }
     };
     apply(get());
     try{ const mq=window.matchMedia('(prefers-color-scheme: dark)'); const on=(e)=>{ try{ if(localStorage.getItem(key)) return; }catch(err){} apply(e.matches?'dark':'light'); }; if(mq.addEventListener) mq.addEventListener('change', on); }catch(e){}
@@ -21,20 +28,22 @@ const Portal = {
     if (!nav || !links) return;
     if(!nav.querySelector('.theme-toggle')){
       const tbtn=document.createElement('button');
-      tbtn.type='button'; tbtn.className='btn theme-toggle'; tbtn.textContent='Dark mode';
+      tbtn.type='button'; tbtn.className='btn theme-toggle';
       tbtn.addEventListener('click', ()=> theme.apply(document.documentElement.dataset.theme==='dark'?'light':'dark', true));
       links.appendChild(tbtn);
       theme.apply(document.documentElement.dataset.theme||theme.get());
     }
     if (nav.querySelector('.nav-toggle')) return;
+    const burger='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    const close='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn nav-toggle';
     btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-label', 'Toggle menu');
-    btn.innerHTML = '<span aria-hidden="true">Menu</span>';
+    btn.setAttribute('aria-label', 'Open menu');
+    btn.innerHTML = burger;
     nav.insertBefore(btn, links);
-    const setOpen = (open) => { links.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Close' : 'Menu'; };
+    const setOpen = (open) => { links.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); btn.innerHTML = open ? close : burger; btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
     btn.addEventListener('click', () => setOpen(!links.classList.contains('open')));
     links.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
     document.addEventListener('click', (e) => { if (!nav.contains(e.target)) setOpen(false); });

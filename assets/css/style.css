@@ -2127,6 +2127,7 @@ html[data-theme="light"] .wordmark {
 }
 
 .logo-img{display:block !important;height:40px;width:auto;max-width:min(250px,56vw)}
+.nav .logo-img{height:48px;max-width:min(290px,62vw)}
 .logo-img-dark{display:none !important}
 html[data-theme="dark"] .logo-img-light{display:none !important}
 html[data-theme="dark"] .logo-img-dark{display:block !important}

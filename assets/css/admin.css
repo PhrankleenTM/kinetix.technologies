@@ -243,6 +243,7 @@ html[data-theme="dark"] {
 .admin-main {
   padding: 34px clamp(24px, 5vw, 72px) 80px;
   max-width: 1100px;
+  min-width: 0;
 }
 
 .admin-top {

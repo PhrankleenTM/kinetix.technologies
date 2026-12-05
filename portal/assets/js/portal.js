@@ -26,6 +26,13 @@ const Portal = {
     const nav = document.querySelector('.portal-nav');
     const links = nav?.querySelector('.portal-nav-links');
     if (!nav || !links) return;
+    if (!links.querySelector('.portal-home-link')) {
+      const home = document.createElement('a');
+      home.className = 'btn portal-home-link';
+      home.href = '/';
+      home.textContent = 'Back to website';
+      links.insertBefore(home, links.firstChild);
+    }
     if(!nav.querySelector('.theme-toggle')){
       const tbtn=document.createElement('button');
       tbtn.type='button'; tbtn.className='btn theme-toggle';
@@ -44,7 +51,13 @@ const Portal = {
     btn.innerHTML = burger;
     nav.insertBefore(btn, links);
     const setOpen = (open) => { links.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); btn.innerHTML = open ? close : burger; btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
-    btn.addEventListener('click', () => setOpen(!links.classList.contains('open')));
+    let lastToggle = 0;
+    btn.addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastToggle < 400) return;
+      lastToggle = now;
+      setOpen(!links.classList.contains('open'));
+    });
     links.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
     document.addEventListener('click', (e) => { if (!nav.contains(e.target)) setOpen(false); });
     window.addEventListener('resize', () => { if (window.innerWidth > 720) setOpen(false); });

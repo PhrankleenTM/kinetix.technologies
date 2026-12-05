@@ -62,7 +62,13 @@
   const burger = $('.burger');
   if (burger) {
     const set = open => { document.body.classList.toggle('menu-open', open); burger.setAttribute('aria-expanded', open); document.body.style.overflow = open ? 'hidden' : ''; };
-    burger.addEventListener('click', () => set(!document.body.classList.contains('menu-open')));
+    let lastToggle = 0;
+    burger.addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastToggle < 400) return;
+      lastToggle = now;
+      set(!document.body.classList.contains('menu-open'));
+    });
     $$('.mobile-menu a').forEach((a, i) => { a.style.transitionDelay = (80 + i * 45) + 'ms'; a.addEventListener('click', () => set(false)); });
     addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
   }

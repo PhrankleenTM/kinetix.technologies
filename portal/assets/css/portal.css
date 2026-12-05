@@ -20,6 +20,7 @@ img{max-width:100%;height:auto}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .btn-google svg,.google-icon{width:18px;height:18px;flex:0 0 18px}
 .nav-toggle{display:none;touch-action:manipulation}
+.nav-toggle *{touch-action:manipulation}
 .nav-toggle svg,.theme-toggle svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .theme-toggle .theme-icon{display:inline-flex}
 .hero,.panel,.card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--p-line);border-radius:var(--p-radius);box-shadow:var(--p-shadow);backdrop-filter:blur(10px)}

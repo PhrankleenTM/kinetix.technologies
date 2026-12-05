@@ -1,10 +1,10 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Request | KIN8IX Portal</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/portal/assets/css/portal.css?v=5"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Request | KIN8IX Portal</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/portal/assets/css/portal.css?v=6"></head>
 <body><div class="portal-shell"><nav class="portal-nav"><a class="portal-brand" href="/portal/dashboard"><img src="/assets/img/logo/kin8ix-full-light.svg" alt="KIN8IX"><span>KIN8IX Portal</span></a><div class="portal-nav-links"><a class="btn" href="/portal/dashboard">Dashboard</a><a class="btn" id="editBtn" href="#">Edit draft</a></div></nav>
 <section class="panel"><h2 id="title">Request</h2><div id="meta" class="muted"></div><div id="msg" class="msg hidden"></div></section>
 <section class="panel" id="quotePanel"><h3>Quote</h3><div id="quotes" class="stack"><div class="muted">Loading quote...</div></div></section>
 <section class="panel"><h3>Details</h3><div id="answers" class="stack"></div></section>
 <section class="panel"><h3>Files</h3><div id="files" class="stack"></div></section>
-</div><script src="/portal/assets/js/portal.js?v=5"></script><script>
+</div><script src="/portal/assets/js/portal.js?v=6"></script><script>
 (async()=>{
  const id=Portal.param('id'); const accessToken=Portal.param('accessToken')||localStorage.getItem('portal_access_token')||'';
  if(!id){location.href='/portal/dashboard';return;}

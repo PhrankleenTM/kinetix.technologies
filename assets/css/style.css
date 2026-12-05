@@ -185,11 +185,21 @@ ul {
   width: 44px;
   height: 44px;
   flex: 0 0 auto;
+  touch-action: manipulation;
   border-radius: 50%;
   border: 1px solid var(--line-strong);
   background: transparent;
   cursor: pointer;
   position: relative;
+}
+.burger::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+}
+.burger * {
+  touch-action: manipulation;
 }
 .burger span {
   position: absolute;
@@ -2147,8 +2157,7 @@ html[data-theme="dark"] .nav.scrolled .btn-ghost.btn-nav:hover{background:rgba(2
 @media (max-width: 720px) {
   .nav .btn-nav[href^="/portal"] {
     display: inline-flex;
-  flex: 0 0 auto;
-  touch-action: manipulation;
+    flex: 0 0 auto;
     white-space: nowrap;
     padding: 8px 12px;
     font-size: 0.82rem;

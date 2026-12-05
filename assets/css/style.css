@@ -2172,3 +2172,25 @@ html[data-theme="dark"] .nav.scrolled .btn-ghost.btn-nav:hover{background:rgba(2
     font-size: 0.78rem;
   }
 }
+.form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.or-sep {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+@media (max-width: 560px) {
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .or-sep {
+    text-align: center;
+  }
+}

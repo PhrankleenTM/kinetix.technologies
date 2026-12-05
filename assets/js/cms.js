@@ -533,6 +533,12 @@
     };
   }
 
+  function refreshEmail() {
+    const email = get("settings.email");
+    if (!email) return;
+    qa('a[href^="mailto:"]').forEach((el) => renderers.mailto(email, el));
+  }
+
   function applyPage() {
     const p =
       B[page] ||
@@ -712,6 +718,7 @@
 
   applyGlobal();
   applyPage();
+  refreshEmail();
   document.dispatchEvent(new CustomEvent("cms:ready", { detail: C }));
   }
 

@@ -37,16 +37,16 @@
   --hero-overlay: rgba(247, 242, 234, 0.62);
 }
 html[data-theme="dark"] {
-  --bg: var(--cms-bg, #1C2B5A);
-  --bg-deep: var(--cms-bg-deep, #16224A);
-  --surface: var(--cms-surface, #23366F);
-  --surface-2: var(--cms-surface-2, #16224A);
-  --muted: var(--cms-muted, rgba(247, 242, 234, 0.74));
-  --text: var(--cms-text, #F7F2EA);
-  --accent: var(--cms-accent, #F7F2EA);
-  --accent-ink: var(--cms-accent-ink, #1C2B5A);
-  --line: var(--cms-line, rgba(247, 242, 234, 0.16));
-  --line-strong: var(--cms-line-strong, rgba(247, 242, 234, 0.34));
+  --bg: #16224A;
+  --bg-deep: #101A3D;
+  --surface: #23366F;
+  --surface-2: #16224A;
+  --muted: rgba(247, 242, 234, 0.74);
+  --text: #F7F2EA;
+  --accent: #F7F2EA;
+  --accent-ink: #1C2B5A;
+  --line: rgba(247, 242, 234, 0.16);
+  --line-strong: rgba(247, 242, 234, 0.34);
   --hero-img-opacity: 0.62;
   --hero-overlay: rgba(28, 43, 90, 0.62);
   color-scheme: dark;

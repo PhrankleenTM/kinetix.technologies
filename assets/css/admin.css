@@ -43,6 +43,14 @@ html[data-theme="dark"] {
   padding: 24px;
 }
 
+.login-theme-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 5;
+  background: var(--admin-surface);
+}
+
 .login-card,
 .modal-card {
   width: min(440px, 100%);
@@ -93,6 +101,8 @@ html[data-theme="dark"] {
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
+  margin-top: 10px;
+  margin-right: 6px;
   cursor: pointer;
   padding: 4px;
   background: var(--admin-bg);
@@ -182,7 +192,8 @@ html[data-theme="dark"] {
   text-align: left;
   background: transparent;
   border: 0;
-  color: var(--admin-muted);
+  color: var(--admin-text);
+  opacity: 0.82;
   padding: 10px 12px;
   border-radius: 9px;
   cursor: pointer;
@@ -192,9 +203,11 @@ html[data-theme="dark"] {
 
 .sections button:hover,
 .sections a:hover,
-.sections button.active {
+.sections button.active,
+.sections a.active {
   background: var(--admin-accent);
   color: var(--admin-accent-ink);
+  opacity: 1;
 }
 
 .side-tools {
@@ -267,7 +280,8 @@ html[data-theme="dark"] {
   color: var(--admin-muted);
 }
 
-.theme-toggle {
+.theme-toggle,
+.admin-theme-toggle {
   width: 42px;
   height: 42px;
   padding: 0;
@@ -281,18 +295,21 @@ html[data-theme="dark"] {
   flex: 0 0 auto;
 }
 
-.theme-toggle:hover {
+.theme-toggle:hover,
+.admin-theme-toggle:hover {
   background: var(--admin-hover);
 }
 
-.theme-toggle .theme-icon {
+.theme-toggle .theme-icon,
+.admin-theme-toggle .theme-icon {
   width: 18px;
   height: 18px;
   display: grid;
   place-items: center;
 }
 
-.theme-toggle .theme-icon svg {
+.theme-toggle .theme-icon svg,
+.admin-theme-toggle .theme-icon svg {
   width: 18px;
   height: 18px;
   fill: none;

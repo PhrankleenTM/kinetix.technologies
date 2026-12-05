@@ -729,18 +729,21 @@ function togglePassword(inputId) {
   const svg = toggle && toggle.querySelector('svg');
   if (!svg) return;
   const path = svg.querySelector('path');
-  let slash = svg.querySelector('line');
+  let slash = svg.querySelector('.eye-slash');
   if (type === 'text') {
     path.setAttribute('d', 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z');
     if (!slash) {
       slash = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      slash.setAttribute('class', 'eye-slash');
       slash.setAttribute('x1', '3');
       slash.setAttribute('y1', '3');
       slash.setAttribute('x2', '21');
       slash.setAttribute('y2', '21');
       svg.appendChild(slash);
     }
-  } else if (slash) {
-    slash.remove();
+    toggle.setAttribute('aria-label', 'Hide password');
+  } else {
+    if (slash) slash.remove();
+    toggle.setAttribute('aria-label', 'Show password');
   }
 }

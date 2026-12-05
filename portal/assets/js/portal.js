@@ -114,6 +114,25 @@ const Portal = {
     if (!input) return;
     const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
     input.setAttribute('type', type);
+    const toggle = input.parentElement && input.parentElement.querySelector('.eye-toggle');
+    const svg = toggle && toggle.querySelector('svg');
+    if (!svg) return;
+    let slash = svg.querySelector('.eye-slash');
+    if (type === 'text') {
+      if (!slash) {
+        slash = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        slash.setAttribute('class', 'eye-slash');
+        slash.setAttribute('x1', '3');
+        slash.setAttribute('y1', '3');
+        slash.setAttribute('x2', '21');
+        slash.setAttribute('y2', '21');
+        svg.appendChild(slash);
+      }
+      if (toggle) toggle.setAttribute('aria-label', 'Hide password');
+    } else {
+      if (slash) slash.remove();
+      if (toggle) toggle.setAttribute('aria-label', 'Show password');
+    }
   },
 };
 

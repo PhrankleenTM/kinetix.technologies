@@ -38,7 +38,7 @@ a.card:hover .value{transform:translateY(-1px);color:var(--p-text)}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:rgba(28,43,90,.45);background:rgba(28,43,90,.05)}
 .field{position:relative;margin-bottom:16px}
 .field .eye-toggle{
-  position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;line-height:0;padding:4px}
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);margin-top:10px;margin-right:6px;cursor:pointer;line-height:0;padding:4px}
 .field .eye-toggle svg{
   width:18px;height:18px;fill:none;stroke:var(--p-muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
 .field .eye-toggle:hover svg{stroke:var(--p-text)}

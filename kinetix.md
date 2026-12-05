@@ -593,3 +593,13 @@ Implemented first portal slice on the existing stack (static HTML/CSS/vanilla JS
 - One sign-in: CMS login also creates a portal admin session for `PORTAL_ADMIN_EMAIL` (when the portal DB is available); portal admin login creates the CMS session for that same primary admin. Each side's logout clears both sessions.
 - Existing `/portal/admin`, `/portal/admin/projects`, `/portal/admin/tickets` URLs still work; no redirect was added because those pages remain the portal workspace.
 - Added working eye toggles to portal signup, reset-password, profile, and verify password/confirm fields; shared `.eye-toggle` styling handles clickability and dark mode.
+- Eye toggles now show an eye-off slash while the password is visible, with extra top/right spacing; applies to admin and portal.
+
+## 17. Dark-mode palette + unified portal admin shell (2026-12-05)
+
+- Dark theme in `style.css` now hardcodes the Navy palette instead of resolving `--cms-*`, so CMS content colours can no longer turn surfaces/text white in dark mode.
+- `cms.js` re-applies `settings.email` after page render, so contact `mailto` links created by page bindings use the CMS value, not the static HTML value.
+- Portal admin pages (`/portal/admin`, `/projects`, `/tickets`) now use the shared `.admin-app` / `.admin-side` / `.admin-main` shell from `admin.css`, with the same sidebar, active state, and theme toggle; `portal.css` still styles the panels/tables.
+- Added a theme toggle to the `/admin` login card; sidebar links use full-strength text with hover/active inversion for legibility.
+- Not browser-verified after this pass; `node --check` passed for `cms.js`, `admin.js`, `portal.js`.
+

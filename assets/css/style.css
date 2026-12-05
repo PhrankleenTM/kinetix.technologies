@@ -184,6 +184,7 @@ ul {
   display: none;
   width: 44px;
   height: 44px;
+  flex: 0 0 auto;
   border-radius: 50%;
   border: 1px solid var(--line-strong);
   background: transparent;
@@ -2146,7 +2147,19 @@ html[data-theme="dark"] .nav.scrolled .btn-ghost.btn-nav:hover{background:rgba(2
 @media (max-width: 720px) {
   .nav .btn-nav[href^="/portal"] {
     display: inline-flex;
+  flex: 0 0 auto;
+  touch-action: manipulation;
+    white-space: nowrap;
     padding: 8px 12px;
     font-size: 0.82rem;
+  }
+}
+@media (max-width: 360px) {
+  .nav-in {
+    gap: 6px;
+  }
+  .nav .btn-nav[href^="/portal"] {
+    padding: 8px 9px;
+    font-size: 0.78rem;
   }
 }

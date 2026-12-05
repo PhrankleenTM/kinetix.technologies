@@ -1,18 +1,35 @@
 const auth = require("./portal-auth");
 const crypto = require("crypto");
 
+function env(name) {
+  return String(process.env[name] || "").trim();
+}
+
 function configured() {
-  return !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+  return !!(env("GOOGLE_CLIENT_ID") && env("GOOGLE_CLIENT_SECRET"));
+}
+function requestOrigin(req) {
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "localhost:3000").split(",")[0].trim();
+  const proto = String(req.headers["x-forwarded-proto"] || (host.includes("localhost") ? "http" : "https")).split(",")[0].trim();
+  return { host, proto };
 }
 function redirectUri(req) {
-  if (process.env.GOOGLE_REDIRECT_URI) return process.env.GOOGLE_REDIRECT_URI;
-  const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost:3000";
-  const proto = req.headers["x-forwarded-proto"] || (host.includes("localhost") ? "http" : "https");
-  return `${proto}://${host}/api/portal/auth/google/callback`;
+  const { host, proto } = requestOrigin(req);
+  const derived = `${proto}://${host}/api/portal/auth/google/callback`;
+  const raw = env("GOOGLE_REDIRECT_URI");
+  if (!raw) return derived;
+  try {
+    const u = new URL(raw);
+    // Only trust the configured URI on the host we are serving. A stale value
+    // for another domain would set the OAuth state cookie on one host and check
+    // it on another, breaking the callback.
+    if (u.host === host) return raw;
+  } catch (e) {}
+  return derived;
 }
 function authUrl(req, state) {
   const u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-  u.searchParams.set("client_id", process.env.GOOGLE_CLIENT_ID);
+  u.searchParams.set("client_id", env("GOOGLE_CLIENT_ID"));
   u.searchParams.set("redirect_uri", redirectUri(req));
   u.searchParams.set("response_type", "code");
   u.searchParams.set("scope", "openid email profile");
@@ -22,7 +39,7 @@ function authUrl(req, state) {
 }
 async function exchangeCode(req, code) {
   const body = new URLSearchParams({
-    code, client_id: process.env.GOOGLE_CLIENT_ID, client_secret: process.env.GOOGLE_CLIENT_SECRET,
+    code, client_id: env("GOOGLE_CLIENT_ID"), client_secret: env("GOOGLE_CLIENT_SECRET"),
     redirect_uri: redirectUri(req), grant_type: "authorization_code",
   });
   const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });

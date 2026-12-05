@@ -10,7 +10,7 @@
         "render": "navLinks"
       },
       "nav.cta": {
-        "selector": [".btn-nav", ".mobile-menu a.btn"],
+        "selector": [".btn-nav:not([href^=\"/portal\"])", ".mobile-menu a.btn:not([href^=\"/portal\"])"],
         "render": "ctaLabel"
       },
       "settings.social": { "selector": ".f-grid > div:first-child", "render": "socials" },

@@ -2143,3 +2143,10 @@ html[data-theme="dark"] .nav.scrolled .links a.active{color:var(--navy);backgrou
 html[data-theme="dark"] .nav.scrolled .btn-nav{background:var(--navy);border-color:var(--navy);color:var(--cream)}
 html[data-theme="dark"] .nav.scrolled .btn-ghost.btn-nav{background:transparent;border-color:rgba(28,43,90,.34);color:var(--navy)}
 html[data-theme="dark"] .nav.scrolled .btn-ghost.btn-nav:hover{background:rgba(28,43,90,.08);border-color:var(--navy)}
+@media (max-width: 720px) {
+  .nav .btn-nav[href^="/portal"] {
+    display: inline-flex;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+  }
+}

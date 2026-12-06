@@ -1,5 +1,5 @@
-const store = require("./_lib/store");
-const db = require("./_lib/db");
+const store = require("../store");
+const db = require("../db");
 
 const DAYS = 30;
 

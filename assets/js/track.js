@@ -21,8 +21,8 @@
       session: session,
     });
 
-    if (navigator.sendBeacon && navigator.sendBeacon("/api/track", payload)) return;
-    fetch("/api/track", {
+    if (navigator.sendBeacon && navigator.sendBeacon("/api/portal/track", payload)) return;
+    fetch("/api/portal/track", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: payload,

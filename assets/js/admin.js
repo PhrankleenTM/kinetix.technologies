@@ -504,7 +504,7 @@
     host.innerHTML = '<div class="dash-loading">Loading dashboard…</div>';
     let data;
     try {
-      data = await api("/api/analytics");
+      data = await api("/api/portal/analytics");
     } catch (err) {
       host.innerHTML = `<div class="dash-card">${emptyState("Could not load analytics: " + err.message)}</div>`;
       return;

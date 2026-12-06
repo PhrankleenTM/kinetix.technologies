@@ -18,6 +18,8 @@ const routes = {
   "/api/portal/admin/requests": require("./_lib/portal-routes/admin/requests"),
   "/api/portal/projects": require("./_lib/portal-routes/projects"),
   "/api/portal/tickets": require("./_lib/portal-routes/tickets"),
+  "/api/portal/track": require("./_lib/portal-routes/track"),
+  "/api/portal/analytics": require("./_lib/portal-routes/analytics"),
 };
 
 module.exports = async function portalApi(req, res) {

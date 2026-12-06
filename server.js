@@ -27,8 +27,6 @@ const API_HANDLERS = {
   "/sitemap.xml": require("./api/sitemap"),
   "/api/bootstrap": require("./api/bootstrap"),
   "/api/content": require("./api/content"),
-  "/api/analytics": require("./api/analytics"),
-  "/api/track": require("./api/track"),
   "/api/status": require("./api/status"),
   "/api/login": require("./api/login"),
   "/api/logout": require("./api/logout"),

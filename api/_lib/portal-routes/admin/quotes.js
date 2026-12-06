@@ -14,6 +14,23 @@ function normItems(items){
   return list.map((it,i)=>{ const qty=Math.max(0,Number(it.quantity||0)); const unit=Math.max(0,Number(it.unitPrice??it.unit_price??0)); const line=Math.round(qty*unit*100)/100; return { title:auth.clean(it.title,160), description:auth.clean(it.description,1000), quantity:qty, unitPrice:unit, lineTotal:line, sortOrder:i }; }).filter(it=>it.title);
 }
 
+async function deliverQuoteEmail(reqRow, version, link, admin, auditId){
+  try{
+    const client = await portal.getUserById(reqRow.client_id);
+    if(!client || !client.email) throw new Error("Client has no email address");
+    await require("../../portal-mail").sendUserMail({
+      to: client.email,
+      subject: `Quote ready: ${reqRow.reference_code}`,
+      text: `Hi ${client.full_name||'there'},\n\nYour quote (v${version}) for ${reqRow.reference_code} is ready.\n\nView it here: ${link}\n`,
+    });
+    return { sent:true, to:client.email };
+  }catch(e){
+    console.error("[quote] email failed", e && e.message);
+    try { await auth.audit("quote", auditId, "send_email_failed", admin.id, {error:e.message}); } catch(_) {}
+    return { sent:false, error:e.message || "Email failed" };
+  }
+}
+
 module.exports = async function handler(req,res){
   try{
     if(req.method === "POST") auth.assertSameOrigin(req);
@@ -55,6 +72,7 @@ module.exports = async function handler(req,res){
         for(const it of items){ await db.query(`INSERT INTO portal_quote_line_items(quote_id,title,description,quantity,unit_price,line_total,sort_order) VALUES($1,$2,$3,$4,$5,$6,$7)`,[quote.id,it.title,it.description||null,it.quantity,it.unitPrice,it.lineTotal,it.sortOrder]); }
         await auth.audit("quote", quote.id, "created", admin.id, {requestId, version});
         const wantSend = body.send === true;
+        let emailResult = null;
         if (wantSend) {
           if (reqRow.status === "submitted") await portal.recordStatus(requestId, reqRow.status, "in_review", admin.id, `Quote v${version} drafted`);
           await db.query(`UPDATE portal_quotes SET status='sent', sent_at=now(), updated_at=now() WHERE id=$1`, [quote.id]);
@@ -65,7 +83,7 @@ module.exports = async function handler(req,res){
           const link = `${base}/portal/request?id=${requestId}&accessToken=${accessToken}`;
           await portal.notifyUser(reqRow.client_id, 'quote_sent', `Quote ready: ${reqRow.reference_code}`, `Quote v${version} is ready for review.`, link);
           await auth.audit("quote", quote.id, "created_and_sent", admin.id, {requestId, version});
-          try { const client = await portal.getUserById(reqRow.client_id); if(client) await require("../../portal-mail").sendUserMail({ to: client.email, subject:`Quote ready: ${reqRow.reference_code}`, text:`Hi ${client.full_name||'there'},\n\nYour quote (v${version}) for ${reqRow.reference_code} is ready.\n\nView it here: ${link}\n` }); } catch(e){ await auth.audit("quote", quote.id, "send_email_failed", admin.id, {error:e.message}); }
+          emailResult = await deliverQuoteEmail(reqRow, version, link, admin, quote.id);
         } else {
           if (reqRow.status === "submitted") {
             await db.query(`UPDATE portal_quote_requests SET status='in_review', updated_at=now() WHERE id=$1`, [requestId]);
@@ -74,7 +92,7 @@ module.exports = async function handler(req,res){
           await auth.audit("quote", quote.id, "created", admin.id, {requestId, version});
         }
         const data = await portal.getQuoteById(quote.id);
-        return auth.sendJson(res,201,{ok:true, quote:portal.publicQuote(data.quote,data.items,data.messages)});
+        return auth.sendJson(res,201,{ok:true, emailSent: emailResult ? emailResult.sent : undefined, emailError: emailResult ? emailResult.error : undefined, quote:portal.publicQuote(data.quote,data.items,data.messages)});
       }
 
       const quoteId = auth.assertUuid(body.quoteId || body.id, "quote id");
@@ -114,9 +132,19 @@ module.exports = async function handler(req,res){
         const link = `${base}/portal/request?id=${reqRow.id}&accessToken=${accessToken}`;
         await portal.notifyUser(reqRow.client_id, 'quote_sent', `Quote ready: ${reqRow.reference_code}`, `Quote v${quote.version} is ready for review.`, link);
         await auth.audit("quote", quoteId, "sent", admin.id, {requestId:quote.request_id});
-        try { const client = await portal.getUserById(reqRow.client_id); if(client) await require("../../portal-mail").sendUserMail({ to: client.email, subject:`Quote ready: ${reqRow.reference_code}`, text:`Hi ${client.full_name||'there'},\n\nYour quote (v${quote.version}) for ${reqRow.reference_code} is ready.\n\nView it here: ${link}\n` }); } catch(e){ await auth.audit("quote", quoteId, "send_email_failed", admin.id, {error:e.message}); }
+        const emailResult = await deliverQuoteEmail(reqRow, quote.version, link, admin, quoteId);
         const next = await portal.getQuoteById(quoteId);
-        return auth.sendJson(res,200,{ok:true, quote:portal.publicQuote(next.quote,next.items,next.messages)});
+        return auth.sendJson(res,200,{ok:true, emailSent:emailResult.sent, emailError:emailResult.error, quote:portal.publicQuote(next.quote,next.items,next.messages)});
+      }
+
+      if(action === "resend"){
+        const base = process.env.PORTAL_BASE_URL || process.env.PUBLIC_BASE_URL || 'https://kin8ix.com';
+        const accessToken = await portal.createToken(reqRow.client_id, "request_access", 168);
+        const link = `${base}/portal/request?id=${reqRow.id}&accessToken=${accessToken}`;
+        const emailResult = await deliverQuoteEmail(reqRow, quote.version, link, admin, quoteId);
+        if(!emailResult.sent) return auth.sendJson(res,502,{error:`Email failed: ${emailResult.error || "unknown error"}`});
+        await auth.audit("quote", quoteId, "email_resent", admin.id, {requestId:quote.request_id});
+        return auth.sendJson(res,200,{ok:true, emailSent:true});
       }
 
       if(action === "message"){

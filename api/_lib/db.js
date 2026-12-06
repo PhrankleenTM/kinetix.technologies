@@ -91,6 +91,18 @@ async function ensureSchema() {
             created_at timestamptz NOT NULL DEFAULT now()
           )
         `);
+        await client.query(`
+          CREATE TABLE IF NOT EXISTS site_visits (
+            id bigserial PRIMARY KEY,
+            path text NOT NULL,
+            referrer text,
+            session_id text,
+            user_agent text,
+            created_at timestamptz NOT NULL DEFAULT now()
+          )
+        `);
+        await client.query(`CREATE INDEX IF NOT EXISTS idx_site_visits_created ON site_visits(created_at)`);
+        await client.query(`CREATE INDEX IF NOT EXISTS idx_site_visits_path ON site_visits(path)`);
         await client.query(`CREATE EXTENSION IF NOT EXISTS pgcrypto`);
         await client.query(`
           CREATE TABLE IF NOT EXISTS portal_users (

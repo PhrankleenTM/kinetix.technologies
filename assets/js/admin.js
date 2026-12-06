@@ -3,7 +3,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   let state = null;
   let activeProjectIndex = null;
-  let activeSection = "projects";
+  let activeSection = "dashboard";
 
   const THEME_KEY = "kin8ix-theme";
   const themeMeta = $('meta[name="theme-color"]');
@@ -105,6 +105,34 @@
     if (text != null) el.textContent = text;
     return el;
   }
+
+  const esc = (value) =>
+    String(value == null ? "" : value).replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
+  const fmtNum = (value) => new Intl.NumberFormat().format(Number(value) || 0);
+  const fmtCompact = (value) => {
+    const n = Number(value) || 0;
+    if (n >= 1000000) return (n / 1000000).toFixed(n >= 10000000 ? 0 : 1) + "m";
+    if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 0 : 1) + "k";
+    return String(Math.round(n));
+  };
+  const fmtMoney = (value) => {
+    try {
+      return new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: "NGN",
+        maximumFractionDigits: 0,
+      }).format(Number(value) || 0);
+    } catch (e) {
+      return "NGN " + fmtNum(value);
+    }
+  };
+  const statusLabel = (value) =>
+    String(value || "")
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (c) => c.toUpperCase());
 
   function readImage(file) {
     return new Promise((resolve, reject) => {
@@ -345,11 +373,225 @@
     host.appendChild(group);
   }
 
+  function dayLabel(key) {
+    const parts = String(key || "").split("-").map(Number);
+    if (parts.length !== 3 || !parts[0]) return key;
+    return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+    });
+  }
+
+  function shortDate(value) {
+    const date = new Date(value);
+    return isNaN(date) ? "" : date.toLocaleDateString();
+  }
+
+  function sourceLabel(value) {
+    if (!value || value === "Direct") return "Direct";
+    try {
+      return new URL(value).hostname.replace(/^www\./, "");
+    } catch (e) {
+      return value;
+    }
+  }
+
+  function statCard(label, value, hint) {
+    return `<div class="dash-stat"><span class="dash-stat-label">${esc(label)}</span><strong class="dash-stat-value">${value}</strong>${hint ? `<small class="dash-stat-hint">${esc(hint)}</small>` : ""}</div>`;
+  }
+
+  function emptyState(text) {
+    return `<p class="dash-empty">${esc(text)}</p>`;
+  }
+
+  function lineChart(rows, series) {
+    const W = 720;
+    const H = 240;
+    const pad = { l: 48, r: 16, t: 16, b: 30 };
+    const iw = W - pad.l - pad.r;
+    const ih = H - pad.t - pad.b;
+    const max = Math.max(
+      1,
+      ...rows.flatMap((row) => series.map((s) => Number(row[s.key]) || 0)),
+    );
+    const x = (i) => pad.l + (rows.length > 1 ? (iw * i) / (rows.length - 1) : iw / 2);
+    const y = (v) => pad.t + ih * (1 - v / max);
+    let grid = "";
+    for (let g = 0; g <= 4; g++) {
+      const value = (max * g) / 4;
+      const yy = y(value);
+      grid += `<line x1="${pad.l}" y1="${yy}" x2="${W - pad.r}" y2="${yy}" class="dash-grid-line"/><text x="${pad.l - 8}" y="${yy + 4}" text-anchor="end" class="dash-axis">${fmtCompact(value)}</text>`;
+    }
+    const labels = rows
+      .map((row, i) =>
+        i % 7 === 0 || i === rows.length - 1
+          ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" class="dash-axis">${esc(dayLabel(row.day))}</text>`
+          : "",
+      )
+      .join("");
+    const lines = series
+      .map((s, si) => {
+        const points = rows
+          .map((row, i) => `${x(i)},${y(Number(row[s.key]) || 0)}`)
+          .join(" ");
+        return `<polyline points="${points}" class="dash-series dash-series-${si}"><title>${esc(s.label)}</title></polyline>`;
+      })
+      .join("");
+    return `<svg viewBox="0 0 ${W} ${H}" class="dash-svg" role="img" aria-label="Traffic over the last 30 days">${grid}${labels}${lines}</svg>`;
+  }
+
+  function barChart(rows, key) {
+    const W = 360;
+    const H = 180;
+    const pad = { l: 34, r: 8, t: 12, b: 24 };
+    const iw = W - pad.l - pad.r;
+    const ih = H - pad.t - pad.b;
+    const max = Math.max(1, ...rows.map((row) => Number(row[key]) || 0));
+    const bw = iw / Math.max(1, rows.length);
+    let bars = "";
+    rows.forEach((row, i) => {
+      const value = Number(row[key]) || 0;
+      const h = ih * (value / max);
+      bars += `<rect x="${pad.l + i * bw + 1}" y="${pad.t + ih - h}" width="${Math.max(2, bw - 2)}" height="${h}" class="dash-bar"><title>${esc(dayLabel(row.day))}: ${fmtNum(value)}</title></rect>`;
+    });
+    let grid = "";
+    for (let g = 0; g <= 2; g++) {
+      const value = (max * g) / 2;
+      const yy = pad.t + ih * (1 - g / 2);
+      grid += `<line x1="${pad.l}" y1="${yy}" x2="${W - pad.r}" y2="${yy}" class="dash-grid-line"/><text x="${pad.l - 8}" y="${yy + 4}" text-anchor="end" class="dash-axis">${fmtCompact(value)}</text>`;
+    }
+    const first = rows[0]
+      ? `<text x="${pad.l}" y="${H - 6}" class="dash-axis">${esc(dayLabel(rows[0].day))}</text>`
+      : "";
+    const last = rows.length
+      ? `<text x="${W - pad.r}" y="${H - 6}" text-anchor="end" class="dash-axis">${esc(dayLabel(rows[rows.length - 1].day))}</text>`
+      : "";
+    return `<svg viewBox="0 0 ${W} ${H}" class="dash-svg" role="img" aria-label="Requests over the last 30 days">${grid}${bars}${first}${last}</svg>`;
+  }
+
+  const DONUT_OPACITY = [1, 0.82, 0.64, 0.48, 0.34, 0.22, 0.15];
+
+  function donutChart(items) {
+    const list = (items || []).filter((item) => item.value > 0);
+    if (!list.length) return emptyState("No data yet.");
+    const total = list.reduce((sum, item) => sum + item.value, 0);
+    const R = 54;
+    const C = 2 * Math.PI * R;
+    let offset = 0;
+    const circles = list
+      .map((item, i) => {
+        const len = (item.value / total) * C;
+        const circle = `<circle cx="80" cy="80" r="${R}" fill="none" stroke="currentColor" stroke-opacity="${DONUT_OPACITY[i % DONUT_OPACITY.length]}" stroke-width="18" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 80 80)"><title>${esc(item.label)}: ${fmtNum(item.value)}</title></circle>`;
+        offset += len;
+        return circle;
+      })
+      .join("");
+    const legend = list
+      .map(
+        (item, i) =>
+          `<span class="dash-legend-item"><i style="opacity:${DONUT_OPACITY[i % DONUT_OPACITY.length]}"></i>${esc(item.label)} <b>${fmtNum(item.value)}</b></span>`,
+      )
+      .join("");
+    return `<div class="dash-donut"><svg viewBox="0 0 160 160" class="dash-donut-svg" role="img" aria-label="Breakdown"><circle cx="80" cy="80" r="${R}" fill="none" stroke="currentColor" stroke-opacity="0.1" stroke-width="18"/>${circles}<text x="80" y="78" text-anchor="middle" class="dash-donut-total">${fmtNum(total)}</text><text x="80" y="96" text-anchor="middle" class="dash-donut-sub">total</text></svg><div class="dash-legend">${legend}</div></div>`;
+  }
+
+  function dashTable(headers, rows, emptyText) {
+    if (!rows.length) return emptyState(emptyText);
+    return `<div class="dash-table-wrap"><table class="dash-table"><thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  }
+
+  async function renderDashboard(host) {
+    host.innerHTML = '<div class="dash-loading">Loading dashboard…</div>';
+    let data;
+    try {
+      data = await api("/api/analytics");
+    } catch (err) {
+      host.innerHTML = `<div class="dash-card">${emptyState("Could not load analytics: " + err.message)}</div>`;
+      return;
+    }
+    if (activeSection !== "dashboard") return;
+
+    const t = data.traffic || {};
+    const r = data.requests || {};
+    const q = data.quotes || {};
+    const p = data.projects || {};
+    const k = data.tickets || {};
+    const s = data.submissions || {};
+    const c = data.clients || {};
+    const period = t.period || { views: 0, visitors: 0 };
+    const today = t.today || { views: 0, visitors: 0 };
+    const totals = t.totals || { views: 0, visitors: 0 };
+    const statusItems = (obj) =>
+      Object.entries(obj || {}).map(([label, value]) => ({
+        label: statusLabel(label),
+        value: Number(value) || 0,
+      }));
+    const topPageRows = (t.topPages || []).map(
+      (row) =>
+        `<tr><td class="dash-path">${esc(row.path)}</td><td class="num">${fmtNum(row.views)}</td><td class="num">${fmtNum(row.visitors)}</td></tr>`,
+    );
+    const sourceRows = (t.sources || [])
+      .map((row) => `<li><span>${esc(sourceLabel(row.source))}</span><b>${fmtNum(row.views)}</b></li>`)
+      .join("");
+    const recentRows = (r.recent || []).map(
+      (row) =>
+        `<tr><td>${esc(row.reference_code || "")}</td><td>${esc(row.website_type || "")}</td><td>${esc(statusLabel(row.status))}</td><td class="num">${esc(shortDate(row.created_at))}</td></tr>`,
+    );
+
+    host.innerHTML = `
+      <div class="dash">
+        <div class="dash-stats">
+          ${statCard("Visitors (30 days)", fmtNum(period.visitors), `${fmtNum(today.visitors)} today`)}
+          ${statCard("Page views (30 days)", fmtNum(period.views), `${fmtNum(today.views)} today`)}
+          ${statCard("Open requests", fmtNum(r.open), `${fmtNum(r.total)} total`)}
+          ${statCard("Accepted quote value", fmtMoney(q.acceptedValue), `${fmtMoney(q.value)} quoted`)}
+          ${statCard("Active projects", fmtNum(p.active), `${fmtNum(p.total)} total`)}
+          ${statCard("Open tickets", fmtNum(k.open), `${fmtNum(k.total)} total`)}
+          ${statCard("Contact messages", fmtNum(s.contact), `${fmtNum(s.newsletter)} newsletter signups`)}
+          ${statCard("Clients", fmtNum(c.total), `${fmtNum(c.recent)} new in 30 days`)}
+          ${statCard("All-time visitors", fmtNum(totals.visitors), `${fmtNum(totals.views)} page views`)}
+        </div>
+        <div class="dash-grid">
+          <section class="dash-card dash-wide">
+            <div class="dash-card-head"><h3>Website traffic</h3><div class="dash-legend"><span class="dash-legend-item"><i></i>Page views</span><span class="dash-legend-item"><i style="opacity:.45"></i>Visitors</span></div></div>
+            ${lineChart(t.daily || [], [{ key: "views", label: "Page views" }, { key: "visitors", label: "Visitors" }])}
+          </section>
+          <section class="dash-card dash-wide">
+            <div class="dash-card-head"><h3>Quote requests</h3><span class="dash-muted">${fmtNum(r.total)} total</span></div>
+            ${barChart(r.daily || [], "count")}
+          </section>
+          <section class="dash-card"><h3>Requests by status</h3>${donutChart(statusItems(r.byStatus))}</section>
+          <section class="dash-card"><h3>Projects</h3>${donutChart(statusItems(p.byStatus))}</section>
+          <section class="dash-card"><h3>Tickets</h3>${donutChart(statusItems(k.byStatus))}</section>
+          <section class="dash-card"><h3>Quotes</h3>${donutChart(statusItems(q.byStatus))}</section>
+          <section class="dash-card dash-wide">
+            <div class="dash-card-head"><h3>Top pages</h3><span class="dash-muted">Last 30 days</span></div>
+            ${dashTable(["Page", "Views", "Visitors"], topPageRows, "No page views recorded yet.")}
+          </section>
+          <section class="dash-card">
+            <h3>Traffic sources</h3>
+            ${sourceRows ? `<ul class="dash-list">${sourceRows}</ul>` : emptyState("No traffic recorded yet.")}
+          </section>
+          <section class="dash-card">
+            <h3>Recent requests</h3>
+            ${dashTable(["Ref", "Type", "Status", "Date"], recentRows, "No requests yet.")}
+          </section>
+        </div>
+      </div>`;
+  }
+
   function render() {
     const host = $("#fields");
     host.innerHTML = "";
     const title = $("#section-title");
-    if (title) title.textContent = activeSection === "settings" ? "Site settings" : "Projects";
+    const titles = { dashboard: "Dashboard", projects: "Projects", settings: "Site settings" };
+    if (title) title.textContent = titles[activeSection] || "Projects";
+    const saveBtn = $("#save-btn");
+    if (saveBtn) saveBtn.hidden = activeSection === "dashboard";
+    if (activeSection === "dashboard") {
+      renderDashboard(host);
+      return;
+    }
     if (activeSection === "settings") {
       renderSettings(host);
       return;

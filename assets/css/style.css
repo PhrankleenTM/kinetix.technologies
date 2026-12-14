@@ -21,6 +21,7 @@
   --surface: var(--cms-surface, #FFFDF9);
   --surface-2: var(--cms-surface-2, #EFE7DA);
   --muted: var(--cms-muted, rgba(28, 43, 90, 0.72));
+  --body-text: rgba(28, 43, 90, 0.82);
   --text: var(--cms-text, #1C2B5A);
   --accent: var(--cms-accent, #1C2B5A);
   --accent-ink: var(--cms-accent-ink, #F7F2EA);
@@ -45,6 +46,7 @@ html[data-theme="dark"] {
   --surface: #23366F;
   --surface-2: #16224A;
   --muted: rgba(247, 242, 234, 0.74);
+  --body-text: rgba(247, 242, 234, 0.86);
   --text: #F7F2EA;
   --accent: #F7F2EA;
   --accent-ink: #1C2B5A;
@@ -1656,7 +1658,7 @@ html[data-theme="dark"] .cta::after {
   margin-bottom: 18px;
 }
 .prose p {
-  color: #c4c4cb;
+  color: var(--body-text);
   font-size: 1.1rem;
   margin-bottom: 20px;
   max-width: 64ch;
@@ -1680,10 +1682,10 @@ html[data-theme="dark"] .cta::after {
   margin-top: 0.72em;
   flex: none;
 }
-.legal.prose p{color:var(--muted);font-size:1.02rem;max-width:74ch}
+.legal.prose p{color:var(--body-text);font-size:1.02rem;max-width:74ch}
 .legal.prose h2{margin-top:44px}
 .legal.prose ul{padding-left:20px;list-style:disc}
-.legal.prose ul li{display:list-item;padding:7px 0;border-bottom:0;color:var(--muted);max-width:74ch}
+.legal.prose ul li{display:list-item;padding:7px 0;border-bottom:0;color:var(--body-text);max-width:74ch}
 .legal.prose ul li::before{display:none}
 .legal-meta{font-family:var(--mono);font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .legal-toc{margin:26px 0 38px;padding:20px 24px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
@@ -1868,7 +1870,7 @@ html[data-theme="dark"] .cta::after {
 }
 .article p {
   font-size: 1.15rem;
-  color: #c8c8cf;
+  color: var(--body-text);
   margin-bottom: 22px;
   line-height: 1.75;
 }
@@ -1884,7 +1886,7 @@ html[data-theme="dark"] .cta::after {
   position: relative;
   border-bottom: 1px solid var(--line);
   font-size: 1.08rem;
-  color: #c8c8cf;
+  color: var(--body-text);
 }
 .article ul li::before {
   content: "";
@@ -2225,14 +2227,5 @@ html[data-theme="dark"] .nav.scrolled .btn-ghost.btn-nav:hover{background:rgba(2
 @media (pointer: coarse) {
   .chip {
     min-height: 44px;
-  }
-}
-/* Respect reduced-motion preferences */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

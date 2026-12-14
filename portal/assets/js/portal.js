@@ -37,8 +37,6 @@ const Portal = {
       tbtn.type='button'; tbtn.className='btn icon theme-toggle';
       tbtn.addEventListener('click', ()=>{
         const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
-        const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if(reduce){ theme.apply(next, true); return; }
         tbtn.classList.add('is-switching');
         setTimeout(()=>{ theme.apply(next, true); tbtn.classList.remove('is-switching'); }, 150);
       });

@@ -158,12 +158,3 @@ html[data-theme="dark"] .panel-focus{box-shadow:0 0 0 2px rgba(247,242,234,.24),
   .btn.icon { min-width: 44px; min-height: 44px; }
   .field .eye-toggle { min-width: 44px; min-height: 44px; display: grid; place-items: center; margin-right: -4px; }
 }
-/* Respect reduced-motion preferences */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}

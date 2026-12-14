@@ -1,15 +1,15 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>New Quote Request | KIN8IX Portal</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/portal/assets/css/portal.css"></head>
-<body><div class="portal-shell"><nav class="portal-nav"><a class="portal-brand" href="/portal"><img src="/assets/img/logo/kin8ix-full-light.svg" alt="KIN8IX"><span>KIN8IX Portal</span></a><div class="portal-nav-links"><a class="btn" href="/portal/dashboard" id="dashLink">Dashboard</a></div></nav>
-<section class="panel"><h2>Request a quote</h2><p class="muted">Tell us what you need. You can save a draft and finish later. Submitting creates your portal access behind the scenes.</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>New Quote Request | KIN8IX Portal</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet"><script>try{var s=localStorage.getItem('kin8ix-theme');var t=(s==='light'||s==='dark')?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="stylesheet" href="/portal/assets/css/portal.css?v=6"></head>
+<body><a class="skip" href="#main">Skip to content</a><div class="portal-shell"><nav class="portal-nav"><a class="portal-brand" href="/portal"><img class="portal-logo-light" src="/assets/img/logo/kin8ix-full-light.svg" alt="KIN8IX"><img class="portal-logo-dark" src="/assets/img/logo/kin8ix-full-dark.svg" alt="" aria-hidden="true"><span>KIN8IX Portal</span></a><div class="portal-nav-links"><a class="btn" href="/portal/dashboard" id="dashLink">Dashboard</a></div></nav><div id="main" tabindex="-1"></div>
+<section class="panel"><h1>Request a quote</h1><p class="muted">Tell us what you need. You can save a draft and finish later. Submitting creates your portal access behind the scenes.</p>
 <div id="msg" class="msg hidden"></div>
 <div class="wizard-head"><div id="stepLabel" class="muted"></div><div class="progress"><div id="progressBar" class="progress-bar"></div></div></div>
 <form id="form" class="form" novalidate><div id="fields" class="stack"></div>
 <div class="panel subtle"><h3>Attachments</h3><p class="muted">PNG, JPEG, WebP, PDF. Max 5MB each. Files upload to a saved draft/request.</p>
-<div class="row"><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf"><button type="button" class="btn" id="uploadBtn">Upload files</button></div>
+<div class="row"><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf" aria-label="Attach files"><button type="button" class="btn" id="uploadBtn">Upload files</button></div>
 <div id="fileList" class="stack"></div></div>
 <div class="row"><button type="button" class="btn" id="prevBtn">Back</button><button type="button" class="btn" id="nextBtn">Next</button><button type="button" class="btn" id="saveBtn">Save draft</button><button type="submit" class="btn primary" id="submitBtn">Submit request</button></div>
 </form></section></div>
-<script src="/portal/assets/js/portal.js"></script><script src="/portal/assets/js/quote-schema.js"></script><script>
+<script src="/portal/assets/js/portal.js?v=6"></script><script src="/portal/assets/js/quote-schema.js?v=6"></script><script>
 (async()=>{
  const msg=document.getElementById('msg'), fieldsEl=document.getElementById('fields'), form=document.getElementById('form');
  const status=await Portal.api('/api/portal/auth/status').catch(()=>({authenticated:false}));
@@ -23,11 +23,11 @@
  function setValue(key,val){ values[key]=val; dirty=true; scheduleAutosave(); }
  function scheduleAutosave(){ clearTimeout(autosaveTimer); autosaveTimer=setTimeout(()=>saveDraft(true),1200); }
  function inputHtml(f){
-  const v=values[f.key]??(f.type==='multiselect'?[]:''); const req=f.required?'required':'';
-  if(f.type==='textarea') return `<textarea name="${esc(f.key)}" ${req} placeholder="${esc(f.placeholder||'')}">${esc(v)}</textarea>`;
-  if(f.type==='select') return `<select name="${esc(f.key)}" ${req}><option value="">Select...</option>${(f.options||[]).map(o=>`<option value="${esc(o.value)}" ${String(v)===String(o.value)?'selected':''}>${esc(o.label)}</option>`).join('')}</select>`;
-  if(f.type==='multiselect') return `<div class="checks">${(f.options||[]).map(o=>{const checked=(Array.isArray(v)&&v.includes(o.value))?'checked':''; return `<label class="check"><input type="checkbox" name="${esc(f.key)}" value="${esc(o.value)}" ${checked}> ${esc(o.label)}</label>`;}).join('')}</div>`;
-  return `<input name="${esc(f.key)}" type="${f.type==='email'?'email':'text'}" value="${esc(v)}" ${req} placeholder="${esc(f.placeholder||'')}">`;
+  const v=values[f.key]??(f.type==='multiselect'?[]:''); const req=f.required?'required':''; const fid='f-'+esc(f.key);
+  if(f.type==='textarea') return `<textarea id="${fid}" name="${esc(f.key)}" ${req} placeholder="${esc(f.placeholder||'')}">${esc(v)}</textarea>`;
+  if(f.type==='select') return `<select id="${fid}" name="${esc(f.key)}" ${req}><option value="">Select...</option>${(f.options||[]).map(o=>`<option value="${esc(o.value)}" ${String(v)===String(o.value)?'selected':''}>${esc(o.label)}</option>`).join('')}</select>`;
+  if(f.type==='multiselect') return `<div class="checks" id="${fid}">${(f.options||[]).map(o=>{const checked=(Array.isArray(v)&&v.includes(o.value))?'checked':''; return `<label class="check"><input type="checkbox" name="${esc(f.key)}" value="${esc(o.value)}" ${checked}> ${esc(o.label)}</label>`;}).join('')}</div>`;
+  return `<input id="${fid}" name="${esc(f.key)}" type="${f.type==='email'?'email':'text'}" value="${esc(v)}" ${req} placeholder="${esc(f.placeholder||'')}">`;
  }
  function render(){
   const steps=getSteps(); const step=steps[currentStep];
@@ -41,7 +41,7 @@
     fieldsEl.innerHTML=`<div class="stack">${all.map(f=>`<div class="card"><h3>${esc(f.label)}</h3><div>${esc(Array.isArray(values[f.key])?values[f.key].join(', '):String(values[f.key]??''))||'<span class="muted">Not provided</span>'}</div></div>`).join('')}</div>`;
   } else {
     const fs=currentFields();
-    fieldsEl.innerHTML=fs.map(f=>`<div class="field" data-key="${esc(f.key)}"><label>${esc(f.label)}${f.required?' *':''}</label>${inputHtml(f)}<div class="field-err" id="err-${esc(f.key)}"></div></div>`).join('');
+    fieldsEl.innerHTML=fs.map(f=>`<div class="field" data-key="${esc(f.key)}"><label for="f-${esc(f.key)}">${esc(f.label)}${f.required?' *':''}</label>${inputHtml(f)}<div class="field-err" id="err-${esc(f.key)}"></div></div>`).join('');
     fieldsEl.querySelectorAll('input,textarea,select').forEach(el=>{
       if(el.type==='checkbox'){ el.addEventListener('change',()=>{ const group=[...fieldsEl.querySelectorAll(`input[name="${el.name}"]:checked`)].map(x=>x.value); setValue(el.name,group); }); }
       else el.addEventListener('input',()=>setValue(el.name,el.value));

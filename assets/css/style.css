@@ -269,14 +269,18 @@ ul {
   padding: 84px 24px 28px;
   gap: 2px;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.35s;
+  transition:
+    opacity 0.35s,
+    visibility 0.35s;
 }
 html[data-theme="dark"] .mobile-menu {
   background: rgba(28, 43, 90, 0.97);
 }
 .menu-open .mobile-menu {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 .mobile-menu a.ml {
@@ -1511,7 +1515,7 @@ html[data-theme="dark"] .cta::after {
 }
 .field input::placeholder,
 .field textarea::placeholder {
-  color: rgba(247,242,234,0.62);
+  color: var(--muted);
 }
 .row2 {
   display: grid;
@@ -2199,5 +2203,20 @@ html[data-theme="dark"] .nav.scrolled .btn-ghost.btn-nav:hover{background:rgba(2
   }
   .or-sep {
     text-align: center;
+  }
+}
+
+@media (pointer: coarse) {
+  .chip {
+    min-height: 44px;
+  }
+}
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

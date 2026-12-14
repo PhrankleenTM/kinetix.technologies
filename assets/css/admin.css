@@ -106,12 +106,23 @@ html[data-theme="dark"] {
   cursor: pointer;
   padding: 4px;
   background: var(--admin-bg);
+  border: 0;
+  color: inherit;
   border-radius: 50%;
 }
 
 .password-field .eye-toggle svg {
   width: 18px;
   height: 18px;
+}
+
+@media (pointer: coarse) {
+  .password-field .eye-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+  }
 }
 
 .login-card .btn,

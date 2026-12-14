@@ -1,48 +1,46 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="noindex,nofollow">
     <title>Create account | KIN8IX Portal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/portal/assets/css/portal.css?v=6" />
+    <script>try{var s=localStorage.getItem('kin8ix-theme');var t=(s==='light'||s==='dark')?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="stylesheet" href="/portal/assets/css/portal.css?v=6" />
   </head>
-  <body>
+  <body><a class="skip" href="#main">Skip to content</a>
     <div class="portal-shell">
       <nav class="portal-nav">
-        <a class="portal-brand" href="/portal"><img src="/assets/img/logo/kin8ix-full-light.svg" alt="KIN8IX"><span>KIN8IX Portal</span></a>
+        <a class="portal-brand" href="/portal"><img class="portal-logo-light" src="/assets/img/logo/kin8ix-full-light.svg" alt="KIN8IX"><img class="portal-logo-dark" src="/assets/img/logo/kin8ix-full-dark.svg" alt="" aria-hidden="true"><span>KIN8IX Portal</span></a>
         <div class="portal-nav-links">
           <a class="btn" href="/portal/login">Sign in</a>
         </div>
-      </nav>
+      </nav><div id="main" tabindex="-1"></div>
       <section class="panel">
-        <h2>Create account</h2>
+        <h1>Create account</h1>
         <p class="muted">
           Start your quote request with a KIN8IX client account.
         </p>
         <form id="form" class="form">
           <div id="msg" class="msg hidden"></div>
           <div class="field">
-            <label>Full name</label><input name="fullName" required />
+            <label for="signup-name">Full name</label><input id="signup-name" name="fullName" required />
           </div>
           <div class="field">
-            <label>Email</label><input name="email" type="email" required />
+            <label for="signup-email">Email</label><input id="signup-email" name="email" type="email" required />
           </div>
           <div class="field">
-            <label>Phone (optional)</label><input name="phone" />
+            <label for="signup-phone">Phone (optional)</label><input id="signup-phone" name="phone" />
           </div>
           <div class="field">
-            <label>Company (optional)</label><input name="company" />
+            <label for="signup-company">Company (optional)</label><input id="signup-company" name="company" />
           </div>
           <div class="field">
-            <label>Password</label
+            <label for="signup-password">Password</label
             ><input id="signup-password" name="password" type="password" minlength="8" required />
-            <span class="eye-toggle" onclick="togglePassword('signup-password')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <button type="button" class="eye-toggle" onclick="togglePassword('signup-password')" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                 <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-            </span>
+              </svg></button>
           </div>
           <div class="row">
             <button class="btn primary" type="submit">Create account</button>
@@ -78,7 +76,7 @@
               : "Account created. Check your email to verify.",
             true,
           );
-          setTimeout(() => (location.href = "/portal/dashboard"), 900);
+          setTimeout(() => (location.href = "/portal/verify-pending"), 900);
         } catch (err) {
           Portal.setMsg(msg, err.message);
         }

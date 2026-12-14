@@ -23,8 +23,8 @@
       "settings.footerBlurb": ".f-grid > div:first-child .blurb",
       "settings.footerTagline": ".f-bottom > span:last-child",
       "settings.logoText": ".wordmark",
-      "insights.newsletter.note": ".f-grid > div:nth-child(4) > .note:last-of-type",
-      "ui.footerNewsletterNote": ".f-grid > div:nth-child(4) > .note:first-of-type"
+      "insights.newsletter.note": ".f-grid > div:nth-child(3) > .note:last-of-type",
+      "ui.footerNewsletterNote": ".f-grid > div:nth-child(3) > .note:first-of-type"
     },
     "special": ["seo", "logo", "ui", "siteName", "companyFooter"]
   },

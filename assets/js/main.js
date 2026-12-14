@@ -61,7 +61,32 @@
   // mobile menu
   const burger = $('.burger');
   if (burger) {
-    const set = open => { document.body.classList.toggle('menu-open', open); burger.setAttribute('aria-expanded', open); document.body.style.overflow = open ? 'hidden' : ''; };
+    const menu = $('.mobile-menu');
+    const set = open => {
+      const wasOpen = document.body.classList.contains('menu-open');
+      document.body.classList.toggle('menu-open', open);
+      burger.setAttribute('aria-expanded', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (menu) {
+        menu.setAttribute('aria-hidden', String(!open));
+        if ('inert' in menu) menu.inert = !open;
+        if (open) {
+          const first = menu.querySelector('a, button');
+          if (first) first.focus();
+        } else if (wasOpen) {
+          burger.focus();
+        }
+      }
+    };
+    set(false);
+    addEventListener('keydown', e => {
+      if (e.key !== 'Tab' || !document.body.classList.contains('menu-open') || !menu) return;
+      const items = [...menu.querySelectorAll('a, button')].filter(el => !el.disabled);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
     let lastToggle = 0;
     burger.addEventListener('click', () => {
       const now = Date.now();
@@ -208,6 +233,9 @@
     if (!String(d.name || '').trim() || !emailPattern.test(String(d.email || '').trim()) || !String(d.message || '').trim()) {
       msg.textContent = ui.contactInvalid || 'Please complete all required fields.';
       msg.classList.add('show', 'error');
+      const bad = !String(d.name || '').trim() ? '[name="name"]' : !emailPattern.test(String(d.email || '').trim()) ? '[name="email"]' : '[name="message"]';
+      const field = cf.querySelector(bad);
+      if (field) field.focus();
       return;
     }
     const hp = honeypot(cf);

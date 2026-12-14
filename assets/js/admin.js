@@ -942,15 +942,21 @@
     } catch (err) { status(err.message, "err"); }
   });
 
-  $("#password-btn").addEventListener("click", () => { $("#password-modal").hidden = false; $("#new-password").value = ""; $("#confirm-password").value = ""; $("#password-error").textContent = ""; });
-  $("#password-cancel").addEventListener("click", () => { $("#password-modal").hidden = true; });
+  const passwordModal = $("#password-modal");
+  let passwordReturnFocus = null;
+  const openPasswordModal = () => { passwordReturnFocus = document.activeElement; passwordModal.hidden = false; $("#new-password").value = ""; $("#confirm-password").value = ""; $("#password-error").textContent = ""; $("#new-password").focus(); };
+  const closePasswordModal = () => { passwordModal.hidden = true; if (passwordReturnFocus && passwordReturnFocus.focus) passwordReturnFocus.focus(); };
+  $("#password-btn").addEventListener("click", openPasswordModal);
+  $("#password-cancel").addEventListener("click", closePasswordModal);
+  passwordModal.addEventListener("click", (e) => { if (e.target === passwordModal) closePasswordModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !passwordModal.hidden) closePasswordModal(); });
   $("#password-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const a = $("#new-password").value, b = $("#confirm-password").value;
     if (a !== b) { $("#password-error").textContent = "Passwords do not match."; return; }
     try {
       await api("/api/password", { method: "POST", body: JSON.stringify({ password: a }) });
-      $("#password-modal").hidden = true; status("Password updated.", "ok");
+      closePasswordModal(); status("Password updated.", "ok");
     } catch (err) { $("#password-error").textContent = err.message; }
   });
 
@@ -968,6 +974,7 @@ function togglePassword(inputId) {
   const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
   input.setAttribute('type', type);
   const toggle = input.parentElement && input.parentElement.querySelector('.eye-toggle');
+  if (toggle) toggle.setAttribute('aria-pressed', String(type === 'text'));
   const svg = toggle && toggle.querySelector('svg');
   if (!svg) return;
   const path = svg.querySelector('path');

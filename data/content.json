@@ -9,9 +9,9 @@
     "footerTagline": "Built for Momentum.",
     "themeColor": "#F7F2EA",
     "social": {
-      "linkedin": { "url": "https://www.linkedin.com", "enabled": true },
-      "x": { "url": "https://www.x.com", "enabled": true },
-      "github": { "url": "https://www.github.com", "enabled": true },
+      "linkedin": { "url": "https://www.linkedin.com", "enabled": false },
+      "x": { "url": "https://www.x.com", "enabled": false },
+      "github": { "url": "https://www.github.com", "enabled": false },
       "instagram": { "url": "", "enabled": false },
       "facebook": { "url": "", "enabled": false },
       "youtube": { "url": "", "enabled": false },

@@ -10,3 +10,6 @@ assets/uploads/*
 .vercel
 .env*
 .neon
+
+__pycache__/
+*.pyc

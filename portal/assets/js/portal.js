@@ -8,7 +8,6 @@ const Portal = {
       const t=v==='dark'?'dark':'light';
       document.documentElement.dataset.theme=t;
       if(persist){ try{ localStorage.setItem(key,t);}catch(e){} }
-      document.querySelectorAll('.portal-brand img').forEach(img=>{ img.src=t==='dark'?'/assets/img/logo/kin8ix-full-dark.svg':'/assets/img/logo/kin8ix-full-light.svg'; });
       const b=document.querySelector('.theme-toggle');
       if(b){
         b.innerHTML='<span class="theme-icon" aria-hidden="true">'+(t==='dark'?sun:moon)+'</span>';
@@ -50,7 +49,15 @@ const Portal = {
     btn.setAttribute('aria-label', 'Open menu');
     btn.innerHTML = burger;
     nav.insertBefore(btn, links);
-    const setOpen = (open) => { links.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); btn.innerHTML = open ? close : burger; btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
+    const setOpen = (open) => {
+      const wasOpen = links.classList.contains('open');
+      links.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.innerHTML = open ? close : burger;
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      if (open) { const first = links.querySelector('a, button'); if (first) first.focus(); }
+      else if (wasOpen) btn.focus();
+    };
     let lastToggle = 0;
     btn.addEventListener('click', () => {
       const now = Date.now();
@@ -59,6 +66,15 @@ const Portal = {
       setOpen(!links.classList.contains('open'));
     });
     links.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+    links.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || !links.classList.contains('open')) return;
+      const items = [...links.querySelectorAll('a, button')].filter((el) => !el.disabled);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && links.classList.contains('open')) setOpen(false); });
     document.addEventListener('click', (e) => { if (!nav.contains(e.target)) setOpen(false); });
     window.addEventListener('resize', () => { if (window.innerWidth > 720) setOpen(false); });
   },
@@ -137,6 +153,7 @@ const Portal = {
     const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
     input.setAttribute('type', type);
     const toggle = input.parentElement && input.parentElement.querySelector('.eye-toggle');
+    if (toggle) toggle.setAttribute('aria-pressed', String(type === 'text'));
     const svg = toggle && toggle.querySelector('svg');
     if (!svg) return;
     let slash = svg.querySelector('.eye-slash');

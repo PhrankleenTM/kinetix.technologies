@@ -37,8 +37,8 @@ html[data-theme="dark"] .portal-logo-dark{display:block}
 .btn.is-loading::before{content:"";width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
 .btn.is-success{background:var(--p-ok);border-color:var(--p-ok);color:#fff;animation:pop var(--dur-base) var(--ease)}
 .btn-google svg,.google-icon{width:18px;height:18px;flex:0 0 18px}
-.nav-toggle{display:none;touch-action:manipulation}
-.nav-toggle *{touch-action:manipulation}
+.nav-toggle{display:none;touch-action:manipulation;position:relative;z-index:2}
+.nav-toggle *{touch-action:manipulation;pointer-events:none}
 .nav-toggle svg,.theme-toggle svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .theme-toggle .theme-icon{display:inline-flex;transition:transform var(--dur-base) var(--ease),opacity var(--dur-base) var(--ease)}
 .theme-toggle.is-switching .theme-icon{transform:rotate(90deg);opacity:0}
@@ -126,8 +126,9 @@ html[data-theme="dark"] .skeleton{background:linear-gradient(90deg,rgba(247,242,
   .portal-shell{width:min(1180px,calc(100% - 24px));padding-top:18px}
   .portal-nav{flex-wrap:wrap;align-items:center}
   .portal-nav .portal-brand span{display:none}
-  .portal-nav .theme-toggle{order:1;margin-left:auto}
-  .nav-toggle{display:inline-flex;margin-left:0;order:2}
+  .portal-nav .theme-toggle{order:1;margin-left:auto;width:44px;height:44px;min-width:44px;min-height:44px;padding:0}
+  .nav-toggle{display:inline-flex;margin-left:0;order:2;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;flex:0 0 44px}
+  .nav-toggle:hover{transform:none}
   .portal-nav .portal-nav-links{order:3;margin-left:0}
   .portal-nav-links{display:flex;width:100%;flex-direction:column;align-items:stretch;justify-content:flex-start;max-height:0;opacity:0;visibility:hidden;overflow:hidden;padding:0 12px;background:var(--p-surface-2);border:1px solid transparent;border-radius:16px;transition:max-height var(--dur-slow) var(--ease),opacity var(--dur-base) var(--ease),padding var(--dur-slow) var(--ease),border-color var(--dur-base) var(--ease),visibility var(--dur-base)}
   .portal-nav-links.open{max-height:70vh;opacity:1;visibility:visible;padding:12px;border-color:var(--p-line);box-shadow:var(--p-shadow)}

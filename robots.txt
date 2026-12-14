@@ -28,4 +28,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://kin8ix.com/sitemap.xml
+Sitemap: https://www.kin8ixtechnologies.com.ng/sitemap.xml

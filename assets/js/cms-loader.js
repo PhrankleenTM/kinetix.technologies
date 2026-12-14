@@ -1,5 +1,5 @@
 (() => {
-  const DEFAULT_SITE_URL = "https://kin8ix.com";
+  const DEFAULT_SITE_URL = "https://www.kin8ixtechnologies.com.ng";
   const LOCALE = "en-NG";
 
   function pageKey() {

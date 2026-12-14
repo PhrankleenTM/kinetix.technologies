@@ -17,7 +17,7 @@ module.exports = async function handler(req, res) {
       const portal = require("./_lib/portal-store");
       const portalAuth = require("./_lib/portal-auth");
       await portal.ensureSeedAdmin();
-      const email = portalAuth.normalizeEmail(process.env.PORTAL_ADMIN_EMAIL || "hello@kin8ix.com");
+      const email = portalAuth.normalizeEmail(process.env.PORTAL_ADMIN_EMAIL || "hello@kin8ixtechnologies.com.ng");
       const portalUser = await portal.getUserByEmail(email);
       if (portalUser && portalUser.role === "admin" && portalUser.is_active) {
         cookies.push(await portalAuth.sessionCookie(portalUser));

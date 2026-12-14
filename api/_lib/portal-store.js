@@ -6,7 +6,7 @@ const auth = require("./portal-auth");
 
 async function ensureSeedAdmin() {
   await db.ensureSchema();
-  const email = auth.normalizeEmail(process.env.PORTAL_ADMIN_EMAIL || "hello@kin8ix.com");
+  const email = auth.normalizeEmail(process.env.PORTAL_ADMIN_EMAIL || "hello@kin8ixtechnologies.com.ng");
   const name = auth.clean(process.env.PORTAL_ADMIN_NAME || "KIN8IX Admin", 120);
   const existing = await db.query("SELECT id FROM portal_users WHERE email=$1 LIMIT 1", [email]);
   let adminId;

@@ -19,7 +19,7 @@ module.exports = async function handler(req, res) {
     await auth.audit("user", user.id, "login", user.id, {});
     const cookies = [await auth.sessionCookie(user)];
     try {
-      const primary = auth.normalizeEmail(process.env.PORTAL_ADMIN_EMAIL || "hello@kin8ix.com");
+      const primary = auth.normalizeEmail(process.env.PORTAL_ADMIN_EMAIL || "hello@kin8ixtechnologies.com.ng");
       if (user.role === "admin" && user.email === primary) cookies.push(await store.sessionCookie());
     } catch (e) {
       console.error("[portal] cms session link failed", e && (e.code || e.message));

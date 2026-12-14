@@ -1,6 +1,6 @@
 const nodemailer = require("nodemailer");
 
-const MAIL_TO = process.env.MAIL_TO || "hello@kin8ix.com";
+const MAIL_TO = process.env.MAIL_TO || "hello@kin8ixtechnologies.com.ng";
 const MAIL_USER = process.env.GMAIL_USER || MAIL_TO;
 let transporter = null;
 

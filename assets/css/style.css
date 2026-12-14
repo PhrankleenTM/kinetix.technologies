@@ -367,6 +367,43 @@ html[data-theme="dark"] .mobile-menu {
 .btn:active {
   transform: translateY(0) scale(0.98);
 }
+.btn.is-loading {
+  pointer-events: none;
+}
+.btn.is-loading::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.route-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 80;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.route-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--text);
+  animation: routeLoad 1s var(--ease) infinite;
+}
+body.is-navigating .route-progress {
+  opacity: 1;
+}
+@keyframes routeLoad {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(360%); }
+}
 .btn:hover svg {
   transform: translateX(4px);
 }

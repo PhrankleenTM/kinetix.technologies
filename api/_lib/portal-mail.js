@@ -1,13 +1,13 @@
 const mail = require("./mail");
 
-const baseUrl = () => (process.env.PORTAL_BASE_URL || process.env.PUBLIC_BASE_URL || "https://kin8ix.com").replace(/\/$/, "");
+const baseUrl = () => (process.env.PORTAL_BASE_URL || process.env.PUBLIC_BASE_URL || "https://www.kin8ixtechnologies.com.ng").replace(/\/$/, "");
 
 function configured() { return mail.configured(); }
 
 async function sendUserMail({ to, subject, text }) {
   if (!mail.configured()) { const e = new Error("Mail not configured"); e.code = "MAIL_NOT_CONFIGURED"; throw e; }
   await mail.getTransporter().sendMail({
-    from: `"KIN8IX" <${process.env.GMAIL_USER || process.env.MAIL_TO || "hello@kin8ix.com"}>`,
+    from: `"KIN8IX" <${process.env.GMAIL_USER || process.env.MAIL_TO || "hello@kin8ixtechnologies.com.ng"}>`,
     to: mail.header(to),
     subject: mail.header(subject),
     text,

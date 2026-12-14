@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>New Quote Request | KIN8IX Portal</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet"><script>try{var s=localStorage.getItem('kin8ix-theme');var t=(s==='light'||s==='dark')?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="stylesheet" href="/portal/assets/css/portal.css?v=12"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>New Quote Request | KIN8IX Portal</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet"><script>try{var s=localStorage.getItem('kin8ix-theme');var t=(s==='light'||s==='dark')?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="stylesheet" href="/portal/assets/css/portal.css?v=13"></head>
 <body><a class="skip" href="#main">Skip to content</a><div class="portal-shell"><nav class="portal-nav"><a class="portal-brand" href="/portal"><img class="portal-logo-light" src="/assets/img/logo/kin8ix-full-light.svg" alt="KIN8IX"><img class="portal-logo-dark" src="/assets/img/logo/kin8ix-full-dark.svg" alt="" aria-hidden="true"><span>KIN8IX Portal</span></a><div class="portal-nav-links"><a class="btn" href="/portal/dashboard" id="dashLink">Dashboard</a></div></nav><div id="main" tabindex="-1"></div>
 <section class="panel"><h1>Request a quote</h1><p class="muted">Tell us what you need. You can save a draft and finish later. Submitting creates your portal access behind the scenes.</p>
 <div id="msg" class="msg hidden"></div>
@@ -9,7 +9,7 @@
 <div id="fileList" class="stack"></div></div>
 <div class="row"><button type="button" class="btn" id="prevBtn">Back</button><button type="button" class="btn" id="nextBtn">Next</button><button type="button" class="btn" id="saveBtn">Save draft</button><button type="submit" class="btn primary" id="submitBtn">Submit request</button></div>
 </form></section></div>
-<script src="/portal/assets/js/portal.js?v=10"></script><script src="/portal/assets/js/quote-schema.js?v=6"></script><script>
+<script src="/portal/assets/js/portal.js?v=11"></script><script src="/portal/assets/js/quote-schema.js?v=6"></script><script>
 (async()=>{
  const msg=document.getElementById('msg'), fieldsEl=document.getElementById('fields'), form=document.getElementById('form');
  const status=await Portal.api('/api/portal/auth/status').catch(()=>({authenticated:false}));
@@ -82,10 +82,12 @@
  }
  document.getElementById('prevBtn').onclick=()=>{ if(currentStep>0){ currentStep--; render(); } };
  document.getElementById('nextBtn').onclick=()=>{ if(validateStep()) { currentStep++; render(); } };
- document.getElementById('saveBtn').onclick=()=>saveDraft(false);
+ document.getElementById('saveBtn').onclick=async()=>{ const b=document.getElementById('saveBtn'); Portal.busy(b,true); try{ await saveDraft(false); } finally { Portal.busy(b,false); } };
  document.getElementById('uploadBtn').onclick=async()=>{
-  if(!requestId){ const saved=await saveDraft(true); if(!saved){ Portal.setMsg(msg,'Save draft before uploading files.'); return; } }
+  const ub=document.getElementById('uploadBtn');
+  if(!requestId){ Portal.busy(ub,true); const saved=await saveDraft(true); Portal.busy(ub,false); if(!saved){ Portal.setMsg(msg,'Save draft before uploading files.'); return; } }
   const input=document.getElementById('fileInput'); if(!input.files.length) return;
+  Portal.busy(ub,true,'Uploading…');
   for(const file of input.files){
    if(file.size>5*1024*1024){ Portal.setMsg(msg,`${file.name} is over 5MB.`); continue; }
    const dataUrl=await new Promise((resolve,reject)=>{ const fr=new FileReader(); fr.onload=()=>resolve(fr.result); fr.onerror=reject; fr.readAsDataURL(file); });
@@ -95,18 +97,20 @@
    }catch(err){ Portal.setMsg(msg,err.message); }
   }
   input.value='';
+  Portal.busy(ub,false);
  };
  form.addEventListener('submit', async e=>{
   e.preventDefault(); collect(); const v=QuoteSchema.validate(values,{requireContact:true});
   if(!v.valid){ Portal.setMsg(msg,'Please complete required fields before submitting.'); currentStep=0; render(); v.errors && Object.entries(v.errors).forEach(([k,val])=>{ const el=document.getElementById('err-'+k); if(el) el.textContent=val; }); return; }
   const payload={ id:requestId||undefined, websiteType:values.website_type, answers:values, formSchemaVersion:'v2-wizard', submit:true, accessToken:accessToken||localStorage.getItem('portal_access_token')||undefined,
     fullName:values.full_name, email:values.email, phone:values.phone, company:values.company };
+  const sb=document.getElementById('submitBtn'); Portal.busy(sb,true,'Submitting…');
   try{
    const r=await Portal.api('/api/portal/requests',{method:'POST',body:JSON.stringify(payload)});
    localStorage.removeItem('portal_access_token');
    if(r.requiresAccountAccess){ location.href='/portal/verify?token='+(r.accessToken||'')+'&next='+encodeURIComponent('/portal/request?id='+r.request.id); }
    else location.href='/portal/request?id='+encodeURIComponent(r.request.id);
-  }catch(err){ Portal.setMsg(msg, err.message + (err.data?.fields? ' Check highlighted fields.' : '')); }
+  }catch(err){ Portal.setMsg(msg, err.message + (err.data?.fields? ' Check highlighted fields.' : '')); Portal.busy(sb,false); }
  });
  await loadExisting(); render();
 })();

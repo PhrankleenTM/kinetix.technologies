@@ -1,6 +1,6 @@
 const store = require("./_lib/store");
 
-const DEFAULT_SITE_URL = "https://kin8ix.com";
+const DEFAULT_SITE_URL = "https://www.kin8ixtechnologies.com.ng";
 
 function escapeXml(value) {
   return String(value || "")

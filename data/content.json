@@ -1,10 +1,10 @@
 {
   "settings": {
     "siteName": "KIN8IX",
-    "siteUrl": "https://kin8ix.com",
+    "siteUrl": "https://www.kin8ixtechnologies.com.ng",
     "logoText": "KIN8IX",
     "logoImage": "/assets/img/logo/kin8ix-full-light.svg",
-    "email": "hello@kin8ix.com",
+    "email": "hello@kin8ixtechnologies.com.ng",
     "footerBlurb": "KIN8IX builds websites, clinic systems and inventory and ERP modules that move businesses forward.",
     "footerTagline": "Built for Momentum.",
     "themeColor": "#F7F2EA",
@@ -1192,7 +1192,7 @@
     "details": [
       {
         "label": "Email us",
-        "value": "hello@kin8ix.com"
+        "value": "hello@kin8ixtechnologies.com.ng"
       },
       {
         "label": "Response time",

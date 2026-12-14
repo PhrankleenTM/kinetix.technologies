@@ -87,6 +87,50 @@ const Portal = {
   },
   param(name) { return new URL(location.href).searchParams.get(name); },
   swap(el, html) { if (!el) return; el.innerHTML = html; el.classList.remove('swap-in'); void el.offsetWidth; el.classList.add('swap-in'); },
+  busy(el, on, label) {
+    if (!el) return;
+    if (on) {
+      if (!el.dataset.label) el.dataset.label = el.textContent;
+      el.classList.add('is-loading');
+      el.disabled = true;
+      el.setAttribute('aria-busy', 'true');
+      if (label) el.textContent = label;
+    } else {
+      el.classList.remove('is-loading');
+      el.disabled = false;
+      el.removeAttribute('aria-busy');
+      if (el.dataset.label) { el.textContent = el.dataset.label; delete el.dataset.label; }
+    }
+  },
+  async withBusy(el, fn, label) {
+    const started = Date.now();
+    this.busy(el, true, label);
+    try { return await fn(); }
+    finally {
+      const wait = Math.max(0, 350 - (Date.now() - started));
+      if (wait) await new Promise((r) => setTimeout(r, wait));
+      this.busy(el, false);
+    }
+  },
+  initPageLoader() {
+    if (document.querySelector('.page-loader')) return;
+    const bar = document.createElement('div');
+    bar.className = 'page-loader';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-no-loader')) return;
+      const href = a.getAttribute('href');
+      if (!href || href.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(href)) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search) return;
+      document.body.classList.add('is-navigating');
+    });
+    addEventListener('pageshow', () => document.body.classList.remove('is-navigating'));
+  },
   fmtDate(v) { return v ? new Date(v).toLocaleString() : "?"; },
   setMsg(el, text, ok) { if (!el) return; el.className = "msg " + (ok ? "ok" : "err"); el.textContent = text; el.classList.remove("hidden"); },
   clearMsg(el) { if (!el) return; el.textContent = ""; el.className = "msg hidden"; },
@@ -177,4 +221,4 @@ const Portal = {
 
 window.togglePassword = (id) => Portal.togglePassword(id);
 
-document.addEventListener('DOMContentLoaded', () => Portal.initNav());
+document.addEventListener('DOMContentLoaded', () => { Portal.initNav(); Portal.initPageLoader(); });

@@ -1,6 +1,21 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const busy = (el, on, label) => {
+    if (!el) return;
+    if (on) {
+      if (!el.dataset.label) el.dataset.label = el.textContent;
+      el.classList.add("is-loading");
+      el.disabled = true;
+      el.setAttribute("aria-busy", "true");
+      if (label) el.textContent = label;
+    } else {
+      el.classList.remove("is-loading");
+      el.disabled = false;
+      el.removeAttribute("aria-busy");
+      if (el.dataset.label) { el.textContent = el.dataset.label; delete el.dataset.label; }
+    }
+  };
   let state = null;
   let activeProjectIndex = null;
   let activeSection = "dashboard";
@@ -316,7 +331,7 @@
     const email = document.createElement("input");
     email.type = "email";
     email.value = state.settings.email || "";
-    email.placeholder = "hello@kin8ix.com";
+    email.placeholder = "hello@kin8ixtechnologies.com.ng";
     email.addEventListener("input", () => {
       state.settings.email = email.value.trim();
     });
@@ -903,20 +918,25 @@
   $("#login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     $("#login-error").textContent = "";
+    const btn = e.target.querySelector('button[type="submit"]');
+    busy(btn, true);
     try {
       await api("/api/login", { method: "POST", body: JSON.stringify({ password: $("#password").value }) });
       $("#login").hidden = true; $("#app").hidden = false;
       await load();
-    } catch (err) { $("#login-error").textContent = err.message; }
+    } catch (err) { $("#login-error").textContent = err.message; busy(btn, false); }
   });
 
   $("#save-btn").addEventListener("click", async () => {
+    const btn = $("#save-btn");
+    busy(btn, true);
     status("Saving…");
     try {
       syncCaseStudies();
       const res = await api("/api/content", { method: "POST", body: JSON.stringify(state) });
       status(res.storage === "local" ? "Saved locally only. Connect Vercel Blob for live site." : "Saved. Site updated.", res.storage === "local" ? "err" : "ok");
     } catch (err) { status(err.message, "err"); }
+    finally { busy(btn, false); }
   });
 
   $("#logout-btn").addEventListener("click", async () => {
@@ -954,10 +974,13 @@
     e.preventDefault();
     const a = $("#new-password").value, b = $("#confirm-password").value;
     if (a !== b) { $("#password-error").textContent = "Passwords do not match."; return; }
+    const btn = e.target.querySelector('button[type="submit"]');
+    busy(btn, true);
     try {
       await api("/api/password", { method: "POST", body: JSON.stringify({ password: a }) });
       closePasswordModal(); status("Password updated.", "ok");
     } catch (err) { $("#password-error").textContent = err.message; }
+    finally { busy(btn, false); }
   });
 
   (async () => {

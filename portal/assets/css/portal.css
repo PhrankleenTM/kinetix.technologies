@@ -119,6 +119,14 @@ html[data-theme="dark"] .field .eye-toggle svg{stroke:rgba(247,242,234,.7)}
 .msg,.field-err{animation:msgIn var(--dur-base) var(--ease)}
 .swap-in{animation:panelIn var(--dur-base) var(--ease)}
 .step-in{animation:stepIn var(--dur-base) var(--ease)}
+.portal-shell{animation:panelIn var(--dur-slow) var(--ease)}
+.is-busy{opacity:.6;pointer-events:none;transition:opacity var(--dur-base) var(--ease)}
+.page-loader{position:fixed;inset:0 0 auto 0;height:3px;z-index:200;overflow:hidden;opacity:0;transition:opacity var(--dur-base);pointer-events:none}
+.page-loader::before{content:"";position:absolute;inset:0;width:40%;background:var(--p-accent);animation:pageLoad 1s var(--ease) infinite}
+body.is-navigating .page-loader{opacity:1}
+.sk-card{height:110px;border-radius:var(--p-radius)}
+.sk-badge{width:64px;height:18px;border-radius:999px}
+@keyframes pageLoad{from{transform:translateX(-110%)}to{transform:translateX(360%)}}
 .skeleton{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(28,43,90,.08) 25%,rgba(28,43,90,.16) 37%,rgba(28,43,90,.08) 63%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
 html[data-theme="dark"] .skeleton{background:linear-gradient(90deg,rgba(247,242,234,.08) 25%,rgba(247,242,234,.16) 37%,rgba(247,242,234,.08) 63%);background-size:200% 100%}
 .sk-row{height:14px;margin:6px 0;width:65%}

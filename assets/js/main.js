@@ -3,11 +3,11 @@
   const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
   let cms = (window.__CMS__ && window.__CMS__.content) || {};
   let ui = cms.ui || {};
-  let siteEmail = (cms.settings || {}).email || 'hello@kin8ix.com';
+  let siteEmail = (cms.settings || {}).email || 'hello@kin8ixtechnologies.com.ng';
   document.addEventListener('cms:ready', e => {
     cms = (e.detail && e.detail.content) || cms;
     ui = cms.ui || {};
-    siteEmail = (cms.settings || {}).email || 'hello@kin8ix.com';
+    siteEmail = (cms.settings || {}).email || 'hello@kin8ixtechnologies.com.ng';
   });
 
   const THEME_KEY = 'kin8ix-theme';
@@ -93,9 +93,13 @@
   }
 
   // page transition
+  const routeBar = document.createElement('div');
+  routeBar.className = 'route-progress';
+  routeBar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(routeBar);
   const clearLeaving = () => {
     const b = document.body;
-    b.classList.remove('is-leaving');
+    b.classList.remove('is-leaving', 'is-navigating');
     b.style.opacity = '';
     b.style.transition = '';
     b.style.pointerEvents = '';
@@ -111,7 +115,7 @@
     if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
     if (document.body.classList.contains('is-leaving')) { e.preventDefault(); return; }
     e.preventDefault();
-    document.body.classList.add('is-leaving');
+    document.body.classList.add('is-leaving', 'is-navigating');
     setTimeout(() => { location.href = url.href; }, 160);
   });
   window.addEventListener('pagehide', clearLeaving);
@@ -207,7 +211,7 @@
     const hp = honeypot(f);
     m.classList.remove('error');
     m.textContent = ui.newsletterSending || 'Sending...';
-    if (btn) btn.disabled = true;
+    if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
     try {
       await postJson('/api/newsletter', { email: v, website: hp.value, page: location.pathname });
       m.textContent = ui.newsletterSuccess || 'You are on the list. Thank you.';
@@ -216,7 +220,7 @@
       m.textContent = err.message || ui.newsletterError || 'Could not complete signup right now.';
       m.classList.add('error');
     } finally {
-      if (btn) btn.disabled = false;
+      if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); }
     }
   }));
 
@@ -236,7 +240,7 @@
     msg.classList.remove('error');
     msg.classList.add('show');
     msg.textContent = ui.contactSending || 'Sending your message...';
-    if (btn) btn.disabled = true;
+    if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
     try {
       await postJson('/api/contact', { ...d, website: hp.value, page: location.pathname });
       msg.textContent = ui.contactSuccess || 'Thank you — your message has been sent.';
@@ -245,7 +249,7 @@
       msg.textContent = (err.message || ui.contactError || 'Could not send your message right now.') + ` If you prefer, email ${siteEmail}.`;
       msg.classList.add('error');
     } finally {
-      if (btn) btn.disabled = false;
+      if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); }
     }
   });
 

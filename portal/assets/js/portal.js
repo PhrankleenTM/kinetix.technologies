@@ -40,7 +40,7 @@ const Portal = {
         tbtn.classList.add('is-switching');
         setTimeout(()=>{ theme.apply(next, true); tbtn.classList.remove('is-switching'); }, 150);
       });
-      links.appendChild(tbtn);
+      nav.appendChild(tbtn);
       theme.apply(document.documentElement.dataset.theme||theme.get());
     }
     if (nav.querySelector('.nav-toggle')) return;
@@ -51,24 +51,19 @@ const Portal = {
     btn.className = 'btn nav-toggle';
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-label', 'Open menu');
+    btn.setAttribute('aria-controls', 'portal-menu');
     btn.innerHTML = burger;
     nav.insertBefore(btn, links);
+    if (!links.id) links.id = 'portal-menu';
     const setOpen = (open) => {
       const wasOpen = links.classList.contains('open');
       links.classList.toggle('open', open);
       btn.setAttribute('aria-expanded', String(open));
       btn.innerHTML = open ? close : burger;
       btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-      if (open) { const first = links.querySelector('a, button'); if (first) first.focus(); }
-      else if (wasOpen) btn.focus();
+      if (!open && wasOpen && links.contains(document.activeElement)) btn.focus();
     };
-    let lastToggle = 0;
-    btn.addEventListener('click', () => {
-      const now = Date.now();
-      if (now - lastToggle < 400) return;
-      lastToggle = now;
-      setOpen(!links.classList.contains('open'));
-    });
+    btn.addEventListener('click', () => setOpen(!links.classList.contains('open')));
     links.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
     links.addEventListener('keydown', (e) => {
       if (e.key !== 'Tab' || !links.classList.contains('open')) return;

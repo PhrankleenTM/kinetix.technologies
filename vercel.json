@@ -42,6 +42,8 @@
     { "source": "/insights", "destination": "/insights.html" },
     { "source": "/collaborations", "destination": "/collaborations.html" },
     { "source": "/contact", "destination": "/contact.html" },
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/case-studies/:slug", "destination": "/case-studies/project.html" },
     { "source": "/insights/:slug", "destination": "/insights/:slug.html" }
   ]

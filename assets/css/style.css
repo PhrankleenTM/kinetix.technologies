@@ -33,6 +33,9 @@
   --serif: "Instrument Serif", Georgia, serif;
   --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
   --hero-img-opacity: 0.56;
   --hero-overlay: rgba(247, 242, 234, 0.62);
 }
@@ -358,6 +361,9 @@ html[data-theme="dark"] .mobile-menu {
   width: 17px;
   height: 17px;
   transition: transform 0.25s var(--ease);
+}
+.btn:active {
+  transform: translateY(0) scale(0.98);
 }
 .btn:hover svg {
   transform: translateX(4px);
@@ -1674,6 +1680,16 @@ html[data-theme="dark"] .cta::after {
   margin-top: 0.72em;
   flex: none;
 }
+.legal.prose p{color:var(--muted);font-size:1.02rem;max-width:74ch}
+.legal.prose h2{margin-top:44px}
+.legal.prose ul{padding-left:20px;list-style:disc}
+.legal.prose ul li{display:list-item;padding:7px 0;border-bottom:0;color:var(--muted);max-width:74ch}
+.legal.prose ul li::before{display:none}
+.legal-meta{font-family:var(--mono);font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.legal-toc{margin:26px 0 38px;padding:20px 24px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.legal-toc ol{margin:0;padding-left:20px;display:grid;gap:7px}
+.legal-toc a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-strong)}
+.legal-toc a:hover{color:var(--text)}
 .case-block {
   padding: clamp(40px, 6vw, 72px) 0;
   border-top: 1px solid var(--line);

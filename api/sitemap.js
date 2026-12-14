@@ -47,6 +47,8 @@ module.exports = async function handler(req, res) {
       { path: "/insights", priority: "0.8" },
       { path: "/collaborations", priority: "0.7" },
       { path: "/contact", priority: "0.8" },
+      { path: "/terms", priority: "0.3" },
+      { path: "/privacy", priority: "0.3" },
     ];
     const articles = content.articles || [];
     const articleSlugs = slugs(articles);

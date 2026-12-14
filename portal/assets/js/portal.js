@@ -27,15 +27,21 @@ const Portal = {
     if (!nav || !links) return;
     if (!links.querySelector('.portal-home-link')) {
       const home = document.createElement('a');
-      home.className = 'btn portal-home-link';
+      home.className = 'btn link portal-home-link';
       home.href = '/';
       home.textContent = 'Back to website';
       links.insertBefore(home, links.firstChild);
     }
     if(!nav.querySelector('.theme-toggle')){
       const tbtn=document.createElement('button');
-      tbtn.type='button'; tbtn.className='btn theme-toggle';
-      tbtn.addEventListener('click', ()=> theme.apply(document.documentElement.dataset.theme==='dark'?'light':'dark', true));
+      tbtn.type='button'; tbtn.className='btn icon theme-toggle';
+      tbtn.addEventListener('click', ()=>{
+        const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+        const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if(reduce){ theme.apply(next, true); return; }
+        tbtn.classList.add('is-switching');
+        setTimeout(()=>{ theme.apply(next, true); tbtn.classList.remove('is-switching'); }, 150);
+      });
       links.appendChild(tbtn);
       theme.apply(document.documentElement.dataset.theme||theme.get());
     }
@@ -87,6 +93,7 @@ const Portal = {
     return data;
   },
   param(name) { return new URL(location.href).searchParams.get(name); },
+  swap(el, html) { if (!el) return; el.innerHTML = html; el.classList.remove('swap-in'); void el.offsetWidth; el.classList.add('swap-in'); },
   fmtDate(v) { return v ? new Date(v).toLocaleString() : "?"; },
   setMsg(el, text, ok) { if (!el) return; el.className = "msg " + (ok ? "ok" : "err"); el.textContent = text; el.classList.remove("hidden"); },
   clearMsg(el) { if (!el) return; el.textContent = ""; el.className = "msg hidden"; },

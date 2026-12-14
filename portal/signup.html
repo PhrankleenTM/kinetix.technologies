@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="noindex,nofollow">
     <title>Create account | KIN8IX Portal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>try{var s=localStorage.getItem('kin8ix-theme');var t=(s==='light'||s==='dark')?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="stylesheet" href="/portal/assets/css/portal.css?v=6" />
+    <script>try{var s=localStorage.getItem('kin8ix-theme');var t=(s==='light'||s==='dark')?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script><link rel="stylesheet" href="/portal/assets/css/portal.css?v=7" />
   </head>
   <body><a class="skip" href="#main">Skip to content</a>
     <div class="portal-shell">
@@ -15,72 +15,184 @@
           <a class="btn" href="/portal/login">Sign in</a>
         </div>
       </nav><div id="main" tabindex="-1"></div>
-      <section class="panel">
+      <section class="panel auth-panel">
         <h1>Create account</h1>
-        <p class="muted">
-          Start your quote request with a KIN8IX client account.
-        </p>
-        <form id="form" class="form">
+        <p class="muted auth-sub">Start your quote request with a KIN8IX client account.</p>
+        <form id="form" class="form" novalidate>
+          <div id="err-summary" class="msg err hidden" role="alert" tabindex="-1"></div>
           <div id="msg" class="msg hidden"></div>
-          <div class="field">
-            <label for="signup-name">Full name</label><input id="signup-name" name="fullName" required />
-          </div>
-          <div class="field">
-            <label for="signup-email">Email</label><input id="signup-email" name="email" type="email" required />
-          </div>
-          <div class="field">
-            <label for="signup-phone">Phone (optional)</label><input id="signup-phone" name="phone" />
-          </div>
-          <div class="field">
-            <label for="signup-company">Company (optional)</label><input id="signup-company" name="company" />
-          </div>
-          <div class="field">
-            <label for="signup-password">Password</label
-            ><input id="signup-password" name="password" type="password" minlength="8" required />
-            <button type="button" class="eye-toggle" onclick="togglePassword('signup-password')" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg></button>
-          </div>
-          <div class="row">
-            <button class="btn primary" type="submit">Create account</button>
-          </div>
-          <div class="auth-divider">or</div>
-          <div class="row">
+
+          <div class="auth-alt">
             <a class="btn btn-google" id="google" href="/api/portal/auth/google"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.24 1.24-.95 2.29-2.02 3l3.27 2.54c1.91-1.76 3.01-4.35 3.01-7.42 0-.72-.06-1.41-.18-2.02H12z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.44l-3.27-2.54c-.9.61-2.06.97-3.35.97-2.58 0-4.76-1.74-5.54-4.08H3.08v2.62A9.996 9.996 0 0 0 12 22z"/><path fill="#4A90E2" d="M6.46 13.91A6.01 6.01 0 0 1 6.14 12c0-.66.11-1.31.32-1.91V7.47H3.08A9.996 9.996 0 0 0 2 12c0 1.61.39 3.14 1.08 4.53l3.38-2.62z"/><path fill="#FBBC05" d="M12 5.96c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.95 3.01 14.69 2 12 2A9.996 9.996 0 0 0 3.08 7.47l3.38 2.62c.78-2.34 2.96-4.13 5.54-4.13z"/></svg><span>Sign up with Google</span></a>
+            <div class="auth-divider">or</div>
           </div>
+
+          <div class="form-section-title">Your account</div>
+          <div class="row">
+            <div class="field">
+              <label for="signup-name">Full name</label>
+              <input id="signup-name" name="fullName" required autocomplete="name" placeholder="Ada Obi" aria-describedby="err-fullName" />
+              <div class="field-err" id="err-fullName"></div>
+            </div>
+            <div class="field">
+              <label for="signup-email">Email</label>
+              <input id="signup-email" name="email" type="email" inputmode="email" required autocomplete="email" placeholder="you@company.com" aria-describedby="err-email" />
+              <div class="field-err" id="err-email"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="signup-password">Password</label>
+            <div class="input-wrap">
+              <input id="signup-password" name="password" type="password" minlength="8" required autocomplete="new-password" aria-describedby="pw-hint err-password" />
+              <button type="button" class="eye-toggle" onclick="togglePassword('signup-password')" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+            </div>
+            <div class="pw-meter" id="pw-meter" aria-hidden="true"><span></span></div>
+            <div class="field-hint" id="pw-hint">At least 8 characters, including a letter and a number.</div>
+            <div class="field-err" id="err-password"></div>
+          </div>
+          <div class="field">
+            <label for="signup-confirm">Confirm password</label>
+            <div class="input-wrap">
+              <input id="signup-confirm" name="confirm" type="password" minlength="8" required autocomplete="new-password" aria-describedby="err-confirm" />
+              <button type="button" class="eye-toggle" onclick="togglePassword('signup-confirm')" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+            </div>
+            <div class="field-err" id="err-confirm"></div>
+          </div>
+
+          <div class="form-section-title">About you <span class="muted">(optional)</span></div>
+          <div class="row">
+            <div class="field">
+              <label for="signup-phone">Phone</label>
+              <input id="signup-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+234 800 000 0000" />
+            </div>
+            <div class="field">
+              <label for="signup-company">Company</label>
+              <input id="signup-company" name="company" autocomplete="organization" placeholder="Company name" />
+            </div>
+          </div>
+
+          <div class="row">
+            <button class="btn primary btn-lg" type="submit" id="submitBtn">Create account</button>
+          </div>
+          <p class="auth-consent muted">By creating an account you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
         </form>
       </section>
     </div>
-    <script src="/portal/assets/js/portal.js?v=6"></script>
+    <script src="/portal/assets/js/portal.js?v=7"></script>
     <script>
-      const next = Portal.param("next");
-      if (next)
-        document.getElementById("google").href =
-          "/api/portal/auth/google?next=" + encodeURIComponent(next);
-      const form = document.getElementById("form"),
-        msg = document.getElementById("msg");
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        Portal.clearMsg(msg);
-        const fd = new FormData(form);
-        try {
-          const r = await Portal.api("/api/portal/auth/signup", {
-            method: "POST",
-            body: JSON.stringify(Object.fromEntries(fd.entries())),
-          });
-          Portal.setMsg(
-            msg,
-            r.verifyUrl
-              ? `Account created. Dev verify link: ${r.verifyUrl}`
-              : "Account created. Check your email to verify.",
-            true,
-          );
-          setTimeout(() => (location.href = "/portal/verify-pending"), 900);
-        } catch (err) {
-          Portal.setMsg(msg, err.message);
+      (() => {
+        const next = Portal.param("next");
+        if (next) document.getElementById("google").href = "/api/portal/auth/google?next=" + encodeURIComponent(next);
+
+        const form = document.getElementById("form");
+        const msg = document.getElementById("msg");
+        const summary = document.getElementById("err-summary");
+        const btn = document.getElementById("submitBtn");
+        const meter = document.getElementById("pw-meter");
+        const hint = document.getElementById("pw-hint");
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const fields = {
+          fullName: document.getElementById("signup-name"),
+          email: document.getElementById("signup-email"),
+          password: document.getElementById("signup-password"),
+          confirm: document.getElementById("signup-confirm"),
+          phone: document.getElementById("signup-phone"),
+          company: document.getElementById("signup-company"),
+        };
+        const errEl = (name) => document.getElementById("err-" + name);
+
+        function setError(name, text) {
+          const el = errEl(name);
+          const input = fields[name];
+          if (el) el.textContent = text || "";
+          if (input) {
+            input.setAttribute("aria-invalid", text ? "true" : "false");
+            const field = input.closest(".field");
+            if (field) field.dataset.valid = !text && input.value ? "true" : "false";
+          }
         }
-      });
+        function validate(name) {
+          const input = fields[name];
+          const v = input ? input.value.trim() : "";
+          if (name === "fullName") return v ? "" : "Enter your full name.";
+          if (name === "email") return !v ? "Enter your email." : emailPattern.test(v) ? "" : "Enter a valid email address.";
+          if (name === "password") {
+            if (!v) return "Choose a password.";
+            if (v.length < 8) return "Use at least 8 characters.";
+            if (!/[A-Za-z]/.test(v) || !/\d/.test(v)) return "Include a letter and a number.";
+            return "";
+          }
+          if (name === "confirm") return fields.confirm.value === fields.password.value ? "" : "Passwords do not match.";
+          return "";
+        }
+        function updateStrength(v) {
+          let score = 0;
+          if (v.length) score = 1;
+          if (v.length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v)) score = 2;
+          if (v.length >= 12 && /[^A-Za-z0-9]/.test(v)) score = 3;
+          meter.className = "pw-meter" + (score ? " score-" + score : "");
+        }
+        function validateAll() {
+          const names = ["fullName", "email", "password", "confirm"];
+          const errors = names.map((n) => [n, validate(n)]).filter(([, e]) => e);
+          names.forEach((n) => setError(n, validate(n)));
+          return errors;
+        }
+
+        ["fullName", "email", "password"].forEach((name) => {
+          const input = fields[name];
+          input.addEventListener("blur", () => setError(name, validate(name)));
+          input.addEventListener("input", () => {
+            if (input.getAttribute("aria-invalid") === "true") setError(name, validate(name));
+            if (name === "password") {
+              updateStrength(input.value);
+              if (fields.confirm.value) setError("confirm", validate("confirm"));
+            }
+          });
+        });
+        fields.confirm.addEventListener("blur", () => setError("confirm", validate("confirm")));
+        fields.confirm.addEventListener("input", () => { if (fields.confirm.getAttribute("aria-invalid") === "true") setError("confirm", validate("confirm")); });
+        fields.password.addEventListener("keyup", (e) => {
+          hint.textContent = e.getModifierState && e.getModifierState("CapsLock")
+            ? "Caps Lock is on."
+            : "At least 8 characters, including a letter and a number.";
+        });
+
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          Portal.clearMsg(msg);
+          summary.className = "msg err hidden";
+          summary.innerHTML = "";
+          const errors = validateAll();
+          if (errors.length) {
+            summary.innerHTML = "<strong>Please fix the following:</strong><ul>" + errors.map(([n, text]) => `<li><a href="#${fields[n].id}">${text}</a></li>`).join("") + "</ul>";
+            summary.classList.remove("hidden");
+            summary.focus();
+            return;
+          }
+          btn.disabled = true;
+          btn.classList.add("is-loading");
+          btn.setAttribute("aria-busy", "true");
+          btn.textContent = "Creating account…";
+          try {
+            const payload = Object.fromEntries(new FormData(form).entries());
+            delete payload.confirm;
+            const r = await Portal.api("/api/portal/auth/signup", { method: "POST", body: JSON.stringify(payload) });
+            btn.classList.remove("is-loading");
+            btn.classList.add("is-success");
+            btn.removeAttribute("aria-busy");
+            btn.textContent = "Account created";
+            Portal.setMsg(msg, r.verifyUrl ? `Account created. Dev verify link: ${r.verifyUrl}` : "Account created. Check your email to verify.", true);
+            setTimeout(() => (location.href = "/portal/verify-pending"), 900);
+          } catch (err) {
+            Portal.setMsg(msg, err.message);
+            btn.disabled = false;
+            btn.classList.remove("is-loading");
+            btn.removeAttribute("aria-busy");
+            btn.textContent = "Create account";
+          }
+        });
+      })();
     </script>
   </body>
 </html>
